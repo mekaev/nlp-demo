@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Где уснёт кот? – Температура и top-p</title>
+  <style>:root {
+  --ink:#192a47; --muted:#526480; --blue:#3851cc; --rule:#d8e1ee; --wash:#f3f6fd;
+  --c0:#4b64d2; --c1:#007e70; --c2:#f49a49; --c3:#b393ea; --c4:#f17c9a;
+  --serif:Georgia, "Times New Roman", serif;
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color:var(--ink); background:#fcfdff; font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,figure {margin:0}
+.wrap {width:min(1100px,91%);margin-inline:auto}
+a {color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.2em}
+a:hover {text-decoration-thickness:2px}
+:focus-visible {outline:3px solid #485eeb;outline-offset:4px}
+button,input {font:inherit;cursor:pointer}
+button {border:1px solid transparent;color:white;background:var(--blue);display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:.65em 1.05em;border-radius:10px;font-size:.9rem;line-height:1.35;font-weight:600;transition:background .15s,box-shadow .15s}
+button:hover {background:#263eb8}
+button svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button.link {color:var(--muted);background:none;padding-inline:.5em}
+button.link:hover {color:var(--blue);background:var(--wash)}
+button.secondary {color:var(--blue);background:#fff;border-color:#c4cffa}
+button.secondary:hover {background:#e7edff}
+header {position:sticky;z-index:5;top:0;background:#fcfdfff5;border-bottom:1px solid var(--rule)}
+#reading {position:absolute;bottom:-1px;left:0;height:2px;background:var(--blue)}
+.head,.brand,nav,.opening,.lab-heading,.actions,.scale-title,.ticks,.ends,.caption,.scores,.controls label {display:flex;align-items:center;justify-content:space-between}
+.head {min-height:68px}
+.head a {text-decoration:none;color:var(--ink);line-height:1.4}
+.brand {gap:.6em;font-weight:750;letter-spacing:-.03em;font-size:1.1rem}
+nav {gap:clamp(20px,3vw,40px);font-size:.92rem;font-weight:550}
+nav a:hover,nav a.active {color:var(--blue)}
+main,section,article {scroll-margin-top:88px}
+.opening {gap:2%;padding:43px 2% 36px}
+.eyebrow {color:var(--blue);font-size:.79rem;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
+.eyebrow span {padding-inline:.25em}
+h1,h2,h3 {font-family:var(--serif);font-weight:500;line-height:1.14;letter-spacing:-.035em;text-wrap:balance}
+h1 {font-size:clamp(3.2rem,6.1vw,4.65rem);margin:.07em 0 .16em}
+.lead {font-size:1.18rem;line-height:1.5;max-width:680px;color:#3c4d69}
+.cat {width:29%;flex:none;align-self:flex-end;margin-bottom:8px}
+.breath {transform-origin:center 110px;animation:breathe 3s ease-in-out 2}
+.sleep {animation:sleep 2.5s ease-out 2}
+@keyframes breathe {50%{transform:scaleY(1.055)}}
+@keyframes sleep {0%{opacity:0;transform:translate(-3px,4px)}30%,75%{opacity:1}100%{opacity:0;transform:translate(5px,-8px)}}
+.lab {background:#fff;border-radius:22px;border:1px solid #d5deef;box-shadow:0 12px 35px #334e840b,0 3px 4px #334e8406;overflow:hidden}
+.lab-heading {padding:22px 32px;border-bottom:1px solid var(--rule);gap:10px;flex-wrap:wrap}
+.lab h2 {font-size:clamp(1.6rem,2.4vw,2rem);letter-spacing:-.025em}
+#chosen {padding:0 .22em .07em;border-radius:8px;display:inline-block;font-style:italic;transition:background-color .2s}
+.actions {gap:12px}
+.workspace {display:grid;grid-template-columns: minmax(0,1fr) 32%;padding:28px 32px;gap:3.3%}
+.controls {border-left:1px solid var(--rule);padding-left:10%;align-self:center}
+.controls label {font-size:.96rem;font-weight:600;line-height:1.4}
+.controls output {color:var(--blue);border-radius:7px;background:#eff2ff;font-weight:650;min-width:3.6em;text-align:center;padding:3px .35em}
+input[type=range] {display:block;width:100%;height:24px;margin:6px 0 0;accent-color:var(--blue);background:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track {height:6px;background:linear-gradient(to right,#5268df var(--at),#e0e6f4 var(--at));border-radius:6px}
+input[type=range]::-webkit-slider-thumb {appearance:none;height:20px;width:20px;margin-top:-7px;border-radius:50%;border:5px solid var(--blue);background:white;box-shadow:0 2px 6px #34439b44}
+input[type=range]::-moz-range-track {height:6px;border-radius:6px;background:#dfe6f3}
+input[type=range]::-moz-range-progress {background:var(--blue);height:6px;border-radius:6px}
+input[type=range]::-moz-range-thumb {height:11px;width:11px;border:5px solid var(--blue);border-radius:50%;background:#fff}
+.ends,.ticks {color:var(--muted);font-size:.78rem}
+.ends:not(:last-child) {margin-bottom:20px}
+.scale-title {font-size:.9rem;font-weight:600}
+#threshold {font-weight:500;color:var(--muted)}
+.plot {position:relative;margin:3px 0 18px}
+#flow {display:block;overflow:visible}
+#flow text {font-family:inherit;font-weight:650;font-size:14px;letter-spacing:-.02em}
+.ticks {position:relative;margin-top:3px}
+#spot {position:absolute;transform:translateX(-50%);white-space:nowrap;color:var(--ink);font-size:.88rem}
+#key {display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.word {text-align:center;min-width:0;font-size:.91rem;line-height:1.5}
+.word b {font-weight:600;display:inline-flex;align-items:center;gap:.35em}
+.word b::before{content:"";width:.63em;height:.63em;border-radius:3px;background:var(--color)}
+.word small {display:block;color:var(--muted);font-size:.78rem}
+.word.dropped b {font-weight:400;text-decoration:line-through;color:var(--muted)}
+.word.dropped b::before {background:var(--color);opacity:.65}
+.caption {padding:18px 32px;background:var(--wash);gap:23px;border-top:1px solid var(--rule);font-size:.94rem;line-height:1.5;justify-content:start}
+.caption button {flex:none;min-width:198px}
+#return:not([hidden]) {display:block;margin-bottom:8px;font-weight:600}
+form {scroll-margin-top:85px}
+.note {font-size:.87rem;line-height:1.55;color:var(--muted);padding:17px 2% 0}
+.prose {width:min(700px,89%);margin:82px auto;font:1.17rem/1.68 var(--serif);color:#233554}
+.prose .eyebrow,.prose figure,.prose aside,.prose summary,.prose form,.prose .scores,footer.prose,.prose .ruler {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.prose h2 {margin:.2em 0 .58em;font-size:clamp(2rem,4vw,2.95rem);color:var(--ink)}
+.prose h3 {margin:1.35em 0 .54em;font-size:clamp(1.55rem,3vw,1.97rem)}
+.prose p {margin-bottom:.94em}
+.prose .eyebrow {margin:0}
+.prose figure {padding:1.3em 1.65em;margin:28px 0;border-radius:17px;background:#f0f4fc;font-size:1rem}
+.prose figcaption {color:var(--muted);font-weight:600;margin-bottom:1em}
+#bars>div {display:grid;align-items:center;grid-template-columns:114px auto 62px;gap:12px;line-height:1.95}
+#bars i {background:#e0e6f2;border-radius:5px}
+#bars span {display:block;height:16px;border-radius:5px;transition:width .5s ease}
+#bars b {text-align:right;font-size:.92rem;font-weight:600}
+.presets {display:flex;gap:.5em;justify-content:center;margin:20px 0 12px}
+.presets button {font-weight:600;flex:0 1 124px;background:#fff;color:var(--ink);border-color:#d6dfee}
+.presets button[aria-pressed=true] {background:var(--blue);color:white;border-color:var(--blue)}
+#contrast {margin-bottom:0;font-size:.95rem;line-height:1.5}
+summary {font-size:.94rem;font-weight:600;cursor:pointer;color:var(--blue)}
+.math {padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.math summary {line-height:1.5}
+.math p {font-size:1.06rem;margin:14px 0 2px}
+.math .formula {text-align:center;font-size:1.35rem}
+.steps-line {display:flex;align-items:center;justify-content:space-between;font-size:1.65rem;line-height:1.3;text-align:center;font-weight:650}
+.steps-line span:first-child {color:#3552c5}
+.steps-line span:nth-child(3) {color:#007667}
+.steps-line span:nth-child(5) {color:#a45415}
+.steps-line small {display:block;font-weight:500;font-size:.91rem}
+.steps-line i {font-size:1.1rem;font-style:normal;color:var(--muted)}
+.ruler {position:relative;margin:58px 0 66px;font-size:1rem}
+.ruler>div {display:grid;grid-template-columns:40fr 25fr 20fr;color:white;text-align:center;line-height:2.5}
+.ruler span:first-child {background:var(--c0);border-radius:7px 0 0 7px}
+.ruler span:nth-child(2) {background:#007d6c}
+.ruler span:nth-child(3) {background:var(--c2);color:var(--ink);border-radius:0 7px 7px 0}
+.ruler b {position:absolute;left:63%;top:-39px;transform:translateX(-50%);font-size:.94rem;color:var(--ink)}
+.ruler b::after {content:"";display:block;width:0;margin:-7px auto;border-top:10px solid var(--ink);border-left:6px solid transparent;border-right:6px solid transparent}
+.ruler small {position:absolute;top:105%;font-size:.85rem}
+.ruler small:nth-child(3) {left:47.05882%;transform:translateX(-50%)}
+.ruler small:nth-child(4) {left:76.47059%;transform:translateX(-50%)}
+.ruler small:last-child {right:0}
+.prose aside {border-left:3px solid #506be0;padding:7px 20px;font-size:1rem;background:#f2f5fc}
+.exercises {border-top:1px solid var(--rule);padding-top:48px}
+form {padding:28px 0;border-bottom:1px solid var(--rule);font-size:1rem;line-height:1.5}
+fieldset {border:0;padding:0;margin:0;min-width:0}
+legend {font-size:1.1rem;font-weight:600;line-height:1.45;padding:0;margin:0 0 18px}
+.params {display:block;color:var(--blue);font-weight:550;font-size:.86rem;margin:0 0 5px}
+.options {display:grid;gap:9px}
+.options.short {grid-template-columns:repeat(3,1fr)}
+.options label {display:flex;align-items:center;gap:12px;cursor:pointer;padding:12px 15px;border-radius:11px;border:1px solid #d1dcec;background:#fff}
+.options label:hover,.options label:has(:checked) {border-color:#627de2;background:#f1f5ff}
+.options input {width:18px;height:18px;accent-color:var(--blue);margin:0;flex:none}
+.options label.correct {border-color:#128271;background:#eefbf5}
+.options label.wrong {border-color:#c26145;background:#fff5ee}
+form .row {display:flex;align-items:baseline;gap:22px;flex-wrap:wrap;margin-top:14px}
+form details {flex:1;min-width:44%}
+form details[open] {flex-basis:100%}
+form details[open] summary {margin-bottom:7px}
+.feedback:not(:empty) {margin-top:14px;color:#195840;background:#eef9f4;border-radius:10px;padding:12px 16px}
+.feedback.miss:not(:empty) {color:#863a1d;background:#fff1e7}
+.trycase {display:inline-block;font-weight:600;font-size:.9rem;margin-top:10px}
+.scores {gap:16px;margin-top:24px;font-size:1rem}
+footer.prose {font-size:.9rem;color:var(--muted);border-top:1px solid var(--rule);padding-top:8px;margin-bottom:50px}
+footer.prose h3 {font-size:1.45rem;color:var(--ink)}
+[hidden] {display:none!important}
+@media (max-width:1050px) {
+  .wrap {width:94%}
+  .lab-heading,.caption,.workspace {padding-inline:22px}
+  .controls {padding-left:7%}
+  .word,.controls label {font-size:.86rem}
+  .word small,.ends {font-size:.76rem}
+  .opening {padding-top:32px}
+}
+@media (max-width:900px) {
+  .workspace {display:flex;flex-direction:column;gap:20px;padding:18px 22px}
+  .controls {width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:0 4%;grid-auto-flow:column;grid-template-rows:auto auto auto;border-left:0;border-top:1px solid var(--rule);padding:16px 0 0}
+  .ends:not(:last-child) {margin:0}
+  .ends {font-size:.73rem}
+  .controls label {font-size:.85rem}
+  .caption {font-size:.87rem}
+  .lead {font-size:1.08rem}
+}
+@media (max-width:720px) {
+  :root {font-size:16px}
+  .brand {font-size:1.05rem;gap:6px}
+  .brand-tail {display:none}
+  .head {min-height:55px}
+  .brand svg {width:28px}
+  nav {gap:3vw;font-size:.88rem}
+  .opening {position:relative;display:block;padding:28px 1.65% 23px}
+  .cat {position:absolute;right:0;top:42px;width:23%}
+  h1 {font-size:clamp(2rem,8vw,3.2rem);margin:.3em 0 .4em}
+  .eyebrow {font-size:.76rem;letter-spacing:.06em}
+  .lead {font-size:1.05rem;line-height:1.46}
+  .lab {border-radius:16px}
+  .lab-heading {padding:14px 16px}
+  .lab h2 {font-size:1.55rem;flex-basis:100%}
+  .actions {width:100%;flex-direction:row-reverse}
+  .actions button {padding:.52em .8em}
+  .workspace {padding:15px 16px;gap:16px}
+  .caption {padding:15px 16px;gap:14px;align-items:flex-start;flex-direction:column-reverse;font-size:.94rem}
+  .controls {grid-template-columns:1fr;grid-template-rows:auto;grid-auto-flow:row;gap:0;padding:12px 0 0}
+  .controls label {font-size:.95rem}
+  .ends {display:none}
+  .controls input:not(:last-of-type) {margin:0 0 7px}
+  .controls input:last-of-type {margin-top:0}
+  .controls output {padding:1px .24em}
+  .prose {margin:60px auto;font-size:1.16rem}
+  .prose figure {padding:16px}
+  #bars>div {grid-template-columns:94px auto 51px;gap:8px;font-size:.92rem}
+  .options.short label {padding:12px 8px;gap:7px;font-size:.95rem}
+  .prose aside {padding:12px 16px}
+  .presets button {padding-inline:.4em}
+  .steps-line {font-size:1.25rem}
+  .steps-line small {font-size:.82rem}
+  .ruler {font-size:.92rem}
+  .exercises {padding-top:34px}
+  main,article,section {scroll-margin-top:68px}
+}
+@media (max-width:580px) {
+  #key {display:flex;justify-content:center;flex-wrap:wrap;column-gap:13px;row-gap:7px}
+  .word {min-width:26%;font-size:.86rem}
+  .word small {font-size:.8rem}
+  .plot {margin-bottom:10px}
+  .scale-title {font-size:.87rem}
+  #flow {height:130px}
+  #flow text {font-size:13px}
+}
+@media (max-width:370px) {
+  nav {gap:9px;font-size:.82rem}
+  .brand svg {display:none}
+  .actions {gap:4px}
+  .actions button {padding:.52em .45em}
+  .cat {top:48px}
+  .options.short {grid-template-columns:1fr}
+  .eyebrow {font-size:.7rem}
+  .word {min-width:28%}
+  #key {column-gap:6px}
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important}
+}
+@media print {
+  header,.actions,.controls,.caption button,form .row,.presets,.scores,.trycase {display:none}
+  .wrap,.prose {width:100%;margin-block:18px}
+  .workspace {display:block}
+  body {print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .lab,figure,form,details {break-inside:avoid}
+}
+</style>
+<link rel="icon" href="../mark.svg"></head>
+<body>
+<header>
+  <div class="wrap head">
+    <a class="brand" href="../index.html#library" aria-label="NLP в движении, к библиотеке">
+      <svg width="35" height="32" viewBox="0 0 35 32" fill="none" aria-hidden="true">
+        <path d="M4 16C19 16 13 5 28 5" stroke="#516af0" stroke-width="4"/><path d="M4 16C19 16 13 27 28 27" stroke="#ff9662" stroke-width="4"/><path d="M4 16H31" stroke="#039582" stroke-width="4"/>
+        <circle cx="4" cy="16" r="4" fill="#223454"/><circle cx="28" cy="5" r="4" fill="#516af0"/><circle cx="28" cy="27" r="4" fill="#ff9662"/><circle cx="31" cy="16" r="4" fill="#039582"/>
+      </svg><span>NLP <span class="brand-tail">в движении</span></span>
+    </a>
+    <nav aria-label="Разделы урока"><a href="#lab">Опыт</a><a href="#story">Разбор</a><a href="#practice">Практика</a><a href="#quiz">Тест</a></nav>
+  </div>
+  <div id="reading"></div>
+</header>
+<main id="start">
+  <section class="wrap opening">
+    <div><p class="eyebrow">Генерация текста <span>·</span> Температура и top-p</p>
+      <h1>Где уснёт кот?</h1>
+      <p class="lead">У фразы &quot;Кот уснул на…&quot; пять продолжений. Самое вероятное слово – &quot;диване&quot;. Почему же модель выбирает &quot;ковре&quot; и как одним ползунком переселить кота в кресло?</p>
+    </div>
+    <svg viewBox="0 0 310 160" aria-hidden="true" class="cat" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#223454" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(6 4)">
+      <path d="M37 136Q5 117 28 110C57 100 231 102 268 110Q287 115 272 126Q278 143 253 143L56 145Q39 146 37 136Z" fill="#91abff"/>
+      <path d="M33 118Q55 111 87 121T146 124Q186 117 226 122Q266 124 274 116" stroke="#516fc7" stroke-width="2"/>
+      <path d="M51 130l-7 12m26-14-10 15m30-13-9 13m26-13-9 13m26-12-9 12m26-11-9 11m26-11-9 11m26-11-9 11m26-12-9 11m26-13-9 13m26-14-9 14m26-14-9 14" stroke="#5b7cd9" stroke-width="2"/>
+      <g class="breath">
+        <path d="M72 99C74 66 114 22 174 26C230 28 256 70 245 100C240 118 174 117 128 112Z" fill="#ffae52"/>
+        <path d="M140 31Q139 48 154 55Q149 43 154 28M160 27Q161 44 175 49L171 27M182 27Q187 43 198 47L194 30" fill="#e47736" stroke="none"/>
+        <path d="M153 28Q142 42 152 51M169 27Q163 38 171 44M184 28Q181 36 189 42" stroke="#b35128" stroke-width="2.6"/>
+        <path d="M176 96q-15-17-35-9" stroke="#a64721"/>
+      </g>
+      <path d="M223 74C257 101 235 123 206 123L113 123C91 122 90 104 111 103C146 102 204 112 202 92C200 83 178 82 176 98" fill="#ffb458"/>
+      <path d="M154 106l3 16m14-16 4 16m29-21 7 20m4-28 15 15" stroke="#b35128" stroke-width="3"/>
+      <path d="M36 58Q27 13 44 22L74 44Q88 41 98 46Q138 8 126 60C151 83 131 111 106 114C67 123 15 107 36 58Z" fill="#ffb458"/>
+      <path d="M43 54l-3-22 21 15m48-1 13-13-3 20" fill="#ff8967" stroke-width="2.1"/>
+      <path d="M64 46q0 12 9 14m2-16q2 11 8 15m3-15q2 9 7 12" stroke="#b35128" stroke-width="3.3"/>
+      <path d="M62 88Q77 75 84 87Q98 77 103 91Q106 109 81 110Q56 109 62 88" fill="#fff1d2" stroke="none"/>
+      <path d="M48 75q8 11 17 1m31 0q8 9 17-2m-37 12l5 4 5-4Z" fill="#223454"/>
+      <path d="M48 75q8 11 17 1m31 0q8 9 17-2" stroke-width="3.2" fill="#ffb458"/>
+      <path d="M81 90v4q-5 5-10 0m10 0q5 5 10 0M47 88l-32-3m32 9-28 4m93-12 30-7m-28 12 27 3" stroke-width="2.1"/>
+      <path d="M62 114Q50 103 41 108Q29 115 44 120H63Q75 118 62 114M97 117Q92 107 106 104Q124 100 127 113Q128 121 117 121H101Q96 121 97 117" fill="#fff0d6"/>
+      <path d="M46 114l-1 5m7-5v5m54-5v6m6-6 1 5" stroke-width="1.8"/>
+    </g>
+    <path d="M269 25Q269 35 259 36Q269 36 269 48Q270 36 279 36Q269 35 269 25Z" fill="#fac454" stroke-width="1.9"/>
+    <path d="M282 70q0 8-7 8 7 0 7 8 0-8 7-8-7 0-7-8M17 33q0 6-5 6 5 0 5 6 0-6 5-6-5 0-5-6" fill="#fff" stroke-width="1.8"/>
+    <g class="sleep" stroke="#526fd5"><path d="M74 24l9-2-7 11 9-2m7-20 13-3-9 16 13-3"/></g>
+  </g>
+</svg>
+
+  </section>
+  <section class="wrap lab" id="lab" aria-label="Опыт с выбором слова">
+    <div class="lab-heading">
+      <h2>Кот уснул на <span id="chosen">ковре</span>.</h2>
+      <div class="actions">
+        <button id="reset" class="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg>Сбросить</button>
+        <button id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1" stroke-width="3"/></svg>Ещё бросок</button>
+      </div>
+    </div>
+    <div class="workspace">
+      <div class="graph">
+        <div class="scale-title">После T <span id="threshold">порог 80%</span></div>
+        <div class="plot">
+          <svg id="flow" width="100%" height="164" role="img" aria-labelledby="graph-title graph-desc">
+            <title id="graph-title">Как top-p перераспределяет шансы</title>
+            <desc id="graph-desc"></desc>
+            <g id="ribbons"></g><g id="markers"></g>
+          </svg>
+          <div class="ticks" aria-hidden="true"><span>0</span><strong id="spot">u = 0,63</strong><span>1</span></div>
+        </div>
+        <div id="key" aria-label="Вероятности слов до и после top-p"></div>
+      </div>
+      <div class="controls">
+        <label for="temp">Температура <output id="temp-n" for="temp"></output></label>
+        <input id="temp" type="range" min="0.5" max="2" step="0.05" value="1">
+        <div class="ends"><span>0,5 · лидер сильнее</span><span>2 · шансы ближе</span></div>
+        <label for="cut">Порог top-p <output id="cut-n" for="cut"></output></label>
+        <input id="cut" type="range" min="0.1" max="1" step="0.01" value="0.8">
+        <div class="ends"><span>0,1 · меньше слов</span><span>1 · все слова</span></div>
+        <label for="draw">Случайное число u <output id="draw-n" for="draw"></output></label>
+        <input id="draw" type="range" min="0" max="0.999" step="0.001" value="0.63">
+        <div class="ends"><span>0</span><span>меньше 1</span></div>
+      </div>
+    </div>
+    <div class="caption">
+      <button id="play" class="secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" fill="currentColor" d="M7 5L18 12 7 19Z"/></svg><span>Три температуры</span></button>
+      <p id="outcome" role="status"></p>
+    </div>
+    <noscript>Для управления схемой и проверки ответов нужен JavaScript. Пример и решения можно прочитать ниже.</noscript>
+  </section>
+  <p class="wrap note"><a id="return" href="#practice" hidden>Вернуться к задаче</a>Сверху – шансы пяти слов до отбора. Внизу – новые шансы оставшихся слов. Чёрная метка показывает, куда попало число u. Данные учебные.</p>
+  <article class="prose" id="story">
+    <p class="eyebrow">Разбор</p>
+    <h2>Почему победил второй?</h2>
+    <p>За один шаг языковая модель выбирает токен – кусочек текста. Это может быть слово, часть слова или знак препинания. Здесь для простоты у нас пять токенов, каждый из них – целое слово. Шансы мы задали сами, чтобы весь расчёт можно было проверить на бумаге.</p>
+    <p>Сначала настроим температуру T. Она управляет тем, насколько лидер отрывается от остальных. При T = 1 оставляем исходные шансы. Уменьши T и сравни длины полос у слов "диване" и "полке". Что будет с их отношением, если затем поднять T до двух?</p>
+    <figure class="thermo">
+      <figcaption>Шансы до отбора top-p</figcaption>
+      <div id="bars"></div>
+      <div class="presets" role="group" aria-label="Температура для сравнения"><button data-value="0.5">T = 0,5</button><button data-value="1" aria-pressed="true">T = 1</button><button data-value="2">T = 2</button></div>
+      <p id="contrast" role="status"></p>
+    </figure>
+    <details class="math">
+      <summary>Как посчитать шансы при другой температуре</summary>
+      <p>Модель даёт каждому токену числовую оценку – логит. Функция softmax превращает логиты в вероятности. Она возводит число e в степень, равную каждой оценке, и делит каждый результат на сумму всех результатов.</p>
+      <p>Перед softmax делим логиты на T. Если уже известны вероятности при T = 1, можно обойтись без исходных логитов. Для каждого слова берём его исходную долю b<sub>i</sub>, возводим в степень 1/T и делим на сумму таких же степеней по всем словам.</p>
+      <p class="formula">q<sub>i</sub>(T) = b<sub>i</sub><sup>1/T</sup> / ∑<sub>j</sub> b<sub>j</sub><sup>1/T</sup></p>
+      <p>При T = 0,5 степень равна двум. Сумма квадратов пяти долей равна 0,275. Для слова "диване" получаем 0,40² / 0,275 ≈ 0,582. Его шанс вырос с 40% до 58,2% ещё до отбора слов.</p>
+    </details>
+    <h3>Сколько слов оставить?</h3>
+    <p>Пусть температура снова равна единице. У первых двух слов вместе 40% + 25% = 65%. Если хотим набрать хотя бы 80%, понадобится и третье слово. Вместе они дают 85%. На этом останавливаемся. Такое правило отбора по накопленной вероятности называют top-p.</p>
+    <figure class="steps">
+      <figcaption>Как набрать 80% при T = 1</figcaption>
+      <div class="steps-line" aria-label="40 процентов плюс 25 процентов плюс 20 процентов дают 85 процентов">
+        <span>40%<small>диване</small></span><i>+</i><span>25%<small>ковре</small></span><i>+</i><span>20%<small>кресле</small></span><i>=</i><b>85%<small>хватит</small></b>
+      </div>
+    </figure>
+    <p>У оставшихся вариантов должно быть 100% шансов на троих. Для этого делим каждую долю на их сумму. Это называется <strong>нормировкой</strong>. Теперь у слова "диване" шанс 40 / 85 ≈ 47,1%, у "ковре" – 25 / 85 ≈ 29,4%, а у "кресле" – 20 / 85 ≈ 23,5%.</p>
+    <h3>Где остановится метка?</h3>
+    <p>Представь линейку от 0 до 1. Каждому слову достаётся отрезок длиной в его новую вероятность. Выбираем число u равномерно, так что у равных по длине участков одинаковый шанс. Чем длиннее участок слова, тем чаще оно выпадает.</p>
+    <div class="ruler" role="img" aria-label="Метка 0,63 внутри участка слова ковре от 0,471 до 0,765">
+      <div><span>диване</span><span>ковре</span><span>кресле</span><b>0,63</b></div>
+      <small>0</small><small>0,471</small><small>0,765</small><small>1</small>
+    </div>
+    <p>Метка 0,63 лежит правее первой границы и левее второй. Поэтому выпало <strong>"ковре"</strong>. Если число попадёт ровно на границу, возьмём участок справа. На схеме границы округлены, при выборе сохраняем точные доли. Кнопка "Ещё бросок" меняет только u. В опыте его шаг равен 0,001.</p>
+    <p>При жадном декодировании мы каждый раз берём лидера. В нашем примере это всегда &quot;диване&quot;. Но после каждого шага меняется контекст. Слово с наибольшим шансом сейчас может привести к маловероятному продолжению, поэтому такой выбор не гарантирует самой вероятной фразы целиком.</p>
+    <aside><b>Вернись к опыту.</b> Сохрани порог 0,8 и метку 0,63. При T = 0,5, 1 и 2 одно и то же число попадёт на три разных участка. Почему так происходит? <a href="#lab" id="replay">Сравнить на схеме</a></aside>
+  </article>
+  <section class="prose exercises" id="practice">
+    <p class="eyebrow">Практика</p>
+    <h2>Сначала сделай прогноз</h2>
+    <p>В каждой задаче исходные шансы те же – 40%, 25%, 20%, 10% и 5%. Метка остаётся на 0,63. Выбери ответ, а затем проверь расчёт на схеме.</p>
+    <form id="case-1" data-key="2" data-explanation="У первых двух слов после изменения температуры примерно 58,2% и 22,7%. Вместе они уже покрывают 80,9%. После нормировки &quot;диване&quot; занимает первые 71,9% шкалы, куда и попадает 0,63.">
+      <fieldset><legend><span class="params">T = 0,5 · top-p = 0,8 · u = 0,63</span>Сколько слов пройдут отбор?</legend><div class="options short"><label><input type="radio" name="case-1" value="1" required>1</label><label><input type="radio" name="case-1" value="2" required>2</label><label><input type="radio" name="case-1" value="3" required>3</label></div></fieldset>
+      <div class="row"><button type="submit">Проверить</button><details><summary>Подсказка</summary>При T = 0,5 возведи исходные доли в квадрат и раздели на сумму квадратов. Затем сложи первые две новые доли.</details></div>
+      <div class="feedback" role="status"></div><a class="trycase" href="#lab" data-case="0" hidden>Показать на схеме</a>
+      <noscript><details><summary>Решение</summary>2. У первых двух слов после изменения температуры примерно 58,2% и 22,7%. Вместе они уже покрывают 80,9%. После нормировки &quot;диване&quot; занимает первые 71,9% шкалы, куда и попадает 0,63.</details></noscript>
+    </form>
+<form id="case-2" data-key="3" data-explanation="40% и 25% дают ровно 65%. Равенства достаточно, поэтому третье слово не берём. Делим 40 на 65 и получаем около 61,5%. Метка 0,63 чуть правее первой границы и попадает на &quot;ковре&quot;.">
+      <fieldset><legend><span class="params">T = 1 · top-p = 0,65 · u = 0,63</span>Каков шанс слова &quot;диване&quot; после отбора?</legend><div class="options short"><label><input type="radio" name="case-2" value="1" required>40%</label><label><input type="radio" name="case-2" value="2" required>65%</label><label><input type="radio" name="case-2" value="3" required>61,5%</label></div></fieldset>
+      <div class="row"><button type="submit">Проверить</button><details><summary>Подсказка</summary>Проверь, достигли ли первые два слова порога в точности. Чему равна доля 40% от их общей вероятности?</details></div>
+      <div class="feedback" role="status"></div><a class="trycase" href="#lab" data-case="1" hidden>Показать на схеме</a>
+      <noscript><details><summary>Решение</summary>61,5%. 40% и 25% дают ровно 65%. Равенства достаточно, поэтому третье слово не берём. Делим 40 на 65 и получаем около 61,5%. Метка 0,63 чуть правее первой границы и попадает на &quot;ковре&quot;.</details></noscript>
+    </form>
+<form id="case-3" data-key="1" data-explanation="Три первых слова дают около 74,5%, поэтому нужно четвёртое. После нормировки первые два занимают около 59,7% шкалы, первые три – 83,3%. Между этими границами лежит 0,63, так что кот уснёт в кресле.">
+      <fieldset><legend><span class="params">T = 2 · top-p = 0,8 · u = 0,63</span>Какое слово выпадет?</legend><div class="options short"><label><input type="radio" name="case-3" value="1" required>кресле</label><label><input type="radio" name="case-3" value="2" required>диване</label><label><input type="radio" name="case-3" value="3" required>ковре</label></div></fieldset>
+      <div class="row"><button type="submit">Проверить</button><details><summary>Подсказка</summary>При T = 2 возьми квадратные корни из исходных долей. После обоих пересчётов сравни 0,63 с суммой первых двух и первых трёх долей.</details></div>
+      <div class="feedback" role="status"></div><a class="trycase" href="#lab" data-case="2" hidden>Показать на схеме</a>
+      <noscript><details><summary>Решение</summary>кресле. Три первых слова дают около 74,5%, поэтому нужно четвёртое. После нормировки первые два занимают около 59,7% шкалы, первые три – 83,3%. Между этими границами лежит 0,63, так что кот уснёт в кресле.</details></noscript>
+    </form>
+  </section>
+  <section class="prose exercises" id="quiz">
+    <p class="eyebrow">Самопроверка</p>
+    <h2>Что изменится?</h2>
+    <form id="test-1" data-key="2" data-explanation="При T = 2 мы берём квадратные корни из долей. Отношение 40% к 10% уменьшается с 4 до 2. Большее значение остаётся большим, поэтому лидер прежний.">
+      <fieldset><legend>Как изменятся шансы до top-p, если поднять температуру с 1 до 2?</legend><div class="options"><label><input type="radio" name="test-1" value="1" required>Лидер увеличит отрыв от остальных.</label><label><input type="radio" name="test-1" value="2" required>Шансы сблизятся, а порядок слов сохранится.</label><label><input type="radio" name="test-1" value="3" required>Все пять слов получат ровно по 20%.</label></div></fieldset>
+      <div class="row"><button type="submit">Проверить</button></div>
+      <div class="feedback" role="status"></div>
+      <noscript><details><summary>Решение</summary>Шансы сблизятся, а порядок слов сохранится. При T = 2 мы берём квадратные корни из долей. Отношение 40% к 10% уменьшается с 4 до 2. Большее значение остаётся большим, поэтому лидер прежний.</details></noscript>
+    </form>
+<form id="test-2" data-key="1" data-explanation="Первые два слова дают 65%, первые три – 85%. Для обоих порогов нужны ровно три слова. Делитель тоже тот же, поэтому границы на шкале не сдвинутся.">
+      <fieldset><legend>При T = 1 порог вырос с 0,80 до 0,84. Что произойдёт?</legend><div class="options"><label><input type="radio" name="test-2" value="1" required>Набор слов и их итоговые шансы останутся прежними.</label><label><input type="radio" name="test-2" value="2" required>Появится четвёртое слово.</label><label><input type="radio" name="test-2" value="3" required>Шанс первого слова вырастет на четыре процентных пункта.</label></div></fieldset>
+      <div class="row"><button type="submit">Проверить</button></div>
+      <div class="feedback" role="status"></div>
+      <noscript><details><summary>Решение</summary>Набор слов и их итоговые шансы останутся прежними. Первые два слова дают 65%, первые три – 85%. Для обоих порогов нужны ровно три слова. Делитель тоже тот же, поэтому границы на шкале не сдвинутся.</details></noscript>
+    </form>
+<form id="test-3" data-key="3" data-explanation="Новое число u сдвигает метку по той же шкале. Если она попадает на другой участок, меняется слово. Два разных числа могут попасть на один и тот же участок.">
+      <fieldset><legend>Что может измениться при новом случайном выборе, если T и top-p прежние?</legend><div class="options"><label><input type="radio" name="test-3" value="1" required>Длина каждого цветного участка.</label><label><input type="radio" name="test-3" value="2" required>Число слов, прошедших отбор.</label><label><input type="radio" name="test-3" value="3" required>Положение метки и выбранное слово.</label></div></fieldset>
+      <div class="row"><button type="submit">Проверить</button></div>
+      <div class="feedback" role="status"></div>
+      <noscript><details><summary>Решение</summary>Положение метки и выбранное слово. Новое число u сдвигает метку по той же шкале. Если она попадает на другой участок, меняется слово. Два разных числа могут попасть на один и тот же участок.</details></noscript>
+    </form>
+    <div class="scores"><strong aria-live="polite" id="score">Отвечено 0 из 6</strong><button class="link" id="again">Пройти заново</button></div>
+  </section>
+</main>
+<footer class="prose">
+  <h3>Откуда взят пример</h3>
+  <p>Принцип декодирования – <a href="https://github.com/xufana/dsba_nlp/blob/9952c92a8fe4fdb810e589450f65b634399ae4ff/week02_language_modelling/demo/week02_add.html#L1018-L1028">курс Дарьи Андреевой, неделя 2, блок 06</a>. Правило top-p и нормировка – <a href="https://arxiv.org/pdf/1904.09751#page=4">Holtzman и соавторы, раздел 3.1</a>.</p>
+  <p>Текст, задачи и тесты отредактированы после генерации. Сюжет, числа и упражнения подготовлены для самопроверки. Это учебная симуляция одного шага. При перемещении ползунков браузер пересчитывает шансы локально.</p>
+  <a href="#start">К началу урока</a>
+</footer>
+<script>const TOPIC = {"tokens": ["диване", "ковре", "кресле", "полке", "клавиатуре"], "base": [0.4, 0.25, 0.2, 0.1, 0.05], "default": {"T": 1.0, "p": 0.8, "u": 0.63}, "cases": [{"T": 0.5, "p": 0.8, "u": 0.63}, {"T": 1.0, "p": 0.65, "u": 0.63}, {"T": 2.0, "p": 0.8, "u": 0.63}]};
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt = (n, digits = 3) => n.toLocaleString("ru-RU", { maximumFractionDigits: digits });
+const pct = n => fmt(100*n, 1) + "%";
+const colors = TOPIC.tokens.map((_, i) => getComputedStyle(document.documentElement).getPropertyValue("--c" + i).trim());
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const fields = {T: $("temp"), p: $("cut"), u: $("draw")};
+const state = () => Object.fromEntries(Object.entries(fields).map(([k, input]) => [k, Number(input.value)]));
+let frame, last, timer, slide = 0;
+
+// The five inputs have a fixed descending order. Temperature preserves that order.
+function distribution({T, p, u}) {
+  const logits = TOPIC.base.map(x => Math.log(x)/T);
+  const exp = logits.map(x => Math.exp(x - logits[0]));
+  const total = exp.reduce((sum, x) => sum + x, 0);
+  const before = exp.map(x => x / total);
+  let mass = 0, count = 0;
+  while (count < before.length && mass < p - 1e-12) mass += before[count++];
+  const after = before.map((x, i) => i < count ? x / mass : 0);
+  let first = 0, index = 0;
+  while (index < count - 1 && first + after[index] <= u + 1e-12) first += after[index++];
+  return {before, after, mass, count, first, index};
+}
+
+function svg(tag, attributes, content = "") {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k,v] of Object.entries(attributes)) node.setAttribute(k, v);
+  node.textContent = content;
+  return node;
+}
+
+const keys = TOPIC.tokens.map((word, i) => {
+  const label = document.createElement("div");
+  label.className = "word";
+  label.style.setProperty("--color", colors[i]);
+  const name = document.createElement("b");
+  name.textContent = word;
+  label.append(name, document.createElement("small"));
+  $("key").append(label);
+  return label;
+});
+
+function ribbons({before,after,p,u}, phase) {
+  const width = $("flow").clientWidth, height = $("flow").clientHeight, y1 = 36, y2 = height-40;
+  const band = 31;
+  const group = document.createDocumentFragment();
+  let start=0, end=0;
+  before.forEach((value,i) => {
+    const a=start, b=start+width*value, c=end, d=end+width*after[i];
+    const y = after[i] > 0 ? y2 : y1+(y2-y1)*.32;
+    const finalLeft = after[i] > 0 ? c : (a+b)/2;
+    const finalRight = after[i] > 0 ? d : (a+b)/2;
+    const m = (y1+y)/2;
+    const path = "M"+a+" "+y1+" C"+a+" "+m+" "+finalLeft+" "+m+" "+finalLeft+" "+y+
+      " L"+finalRight+" "+y+" C"+finalRight+" "+m+" "+b+" "+m+" "+b+" "+y1+"Z";
+    group.append(svg("path", {d:path, fill:colors[i], opacity:after[i] > 0 ? .24 : .13}));
+    if (after[i] > 0 && phase < 1) {
+      const t=phase, x=(a+b)/2, z=(c+d)/2;
+      const cy=(1-t)**3*y1 + 3*(1-t)*t*m + t**3*y;
+      group.append(svg("circle",{cx:x+(z-x)*t*t*(3-2*t),cy,r:4.5,fill:colors[i]}));
+    }
+    for (const [left, right, yPos, prob] of [[a,b,y1-band,value],[c,d,y2,after[i]]]) {
+      const w = right-left;
+      if (w < .01) continue;
+      group.append(svg("rect",{x:left,y:yPos,width:w,height:band,fill:colors[i],rx:Math.min(4,w/3),
+        stroke:"#fff","stroke-width":Math.min(1.3,w/4)}));
+      const label = pct(prob);
+      if (w > 10 + 7.6*label.length) {
+        group.append(svg("text",{x:(left+right)/2,y:yPos+band/2+5,"text-anchor":"middle",
+          fill:i<2 ? "#fff" : "#18253b"},label));
+      }
+    }
+    start=b; end=d;
+  });
+  $("ribbons").replaceChildren(group);
+  const threshold=Math.min(width-1,p*width), mark=u*width;
+  $("markers").replaceChildren(
+    svg("path",{d:"M"+threshold+" 0v11 M"+threshold+" "+(y1-5)+"v20",
+      stroke:"#1c2847","stroke-width":2.4,"stroke-dasharray":"4 3"}),
+    svg("path",{d:"M"+(mark-6)+" "+(y2-9)+"h12l-6 8Z",fill:"#192a47"}),
+    svg("path",{d:"M"+mark+" "+(y2-4)+"v9 M"+mark+" "+(y2+band-5)+"v12",
+      stroke:"#192a47","stroke-width":2.5}),
+    svg("circle",{cx:mark,cy:height-2,r:3.6,fill:"#192a47"})
+  );
+  $("spot").style.left = Math.max(49, Math.min(mark, width-49)) + "px";
+}
+
+// Move between distributions without changing the exact values used to check answers.
+function animate(target, motion) {
+  cancelAnimationFrame(frame);
+  const from = last || target;
+  if (reduceMotion.matches || !motion) {
+    last=target;
+    ribbons(target,1);
+    return;
+  }
+  const start = performance.now();
+  function tick(time) {
+    const t=Math.max(0, Math.min(1,(time-start)/520)), s=t*t*(3-2*t);
+    const blend = (a,b) => a+(b-a)*s;
+    last = { p:blend(from.p,target.p),u:blend(from.u,target.u) };
+    for (const key of ["before","after"]) last[key]=from[key].map((x,i)=>blend(x,target[key][i]));
+    if (t===1) last=target;
+    ribbons(last,t);
+    if (t<1) frame=requestAnimationFrame(tick);
+  }
+  frame=requestAnimationFrame(tick);
+}
+
+function show(next, motion=true) {
+  for (const [key, input] of Object.entries(fields)) {
+    input.value=next[key];
+    $(input.id+"-n").textContent=fmt(+input.value);
+    input.style.setProperty("--at", (+input.value-input.min)/(input.max-input.min)*100+"%");
+  }
+  const {T,p,u}=state();
+  const {before, after, mass, count, first, index}=distribution({T,p,u});
+  $("chosen").textContent=TOPIC.tokens[index];
+  $("chosen").style.backgroundColor=colors[index]+"30";
+  $("threshold").textContent="порог top-p · "+pct(p);
+  $("spot").textContent="u = "+fmt(u);
+  keys.forEach((key,i)=>{
+    key.classList.toggle("dropped",i>=count);
+    key.querySelector("small").textContent=pct(before[i])+" → "+pct(after[i]);
+  });
+  const result="Модель оставила "+count+" из 5 слов. Их суммарный шанс до пересчёта – "+pct(mass)+
+    ". Метка "+fmt(u)+" попала на участок \""+TOPIC.tokens[index]+"\" от "+fmt(first,4)+" до "+fmt(first+after[index],4)+".";
+  $("outcome").textContent=result;
+  $("graph-desc").textContent=result+" Чёрный пунктир – порог top-p, сплошная метка – число u.";
+  animate({before, after, p, u},motion);
+}
+
+function stop() {
+  clearTimeout(timer);
+  timer=null;
+  $("play").querySelector("span").textContent="Три температуры";
+  $("play-icon").setAttribute("d","M7 5L18 12 7 19Z");
+}
+function play() {
+  if (timer) { stop(); return; }
+  slide=0;
+  $("play").querySelector("span").textContent="Остановить";
+  $("play-icon").setAttribute("d","M6 5H9V19H6ZM15 5H18V19H15Z");
+  function next() {
+    show({...TOPIC.default,T:[.5,1,2][slide++]});
+    if (slide===3) stop();
+    else timer=setTimeout(next,2200);
+  }
+  next();
+}
+$("play").onclick=play;
+$("replay").onclick=()=>{stop();play();};
+$("reset").onclick=()=>{stop();show(TOPIC.default);};
+$("random").onclick=()=>{
+  stop();
+  show({...state(),u:Math.floor(Math.random()*1000)/1000});
+};
+Object.values(fields).forEach(input=>{
+  input.oninput=()=>{stop();show(state(),false);};
+  input.onchange=()=>show(state());
+});
+window.addEventListener("resize",()=>show(state(),false));
+const fromDemo = Number(new URLSearchParams(location.search).get("T"));
+show(new URLSearchParams(location.search).get("case")==="2" ? TOPIC.cases[1] : fromDemo >= 0.5 && fromDemo <= 2 ? {...TOPIC.default,T:fromDemo,p:1} : TOPIC.default);
+
+const rows=TOPIC.tokens.map((word,i)=>{
+  const row=document.createElement("div"), track=document.createElement("i");
+  const bar=document.createElement("span");
+  bar.style.backgroundColor=colors[i];
+  track.append(bar);
+  row.append(word,track,document.createElement("b"));
+  $("bars").append(row);
+  return row;
+});
+function compare(T) {
+  const {before}=distribution({T,p:1,u:0});
+  rows.forEach((row,i)=>{
+    row.querySelector("span").style.width=pct(before[i]).replace(",",".");
+    row.querySelector("b").textContent=pct(before[i]);
+  });
+  document.querySelectorAll("[data-value]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.value===T));
+  const ratio=Math.round(before[0]/before[3]);
+  $("contrast").textContent='Слово "диване" в '+ratio+(ratio===16 ? " раз" : " раза")+' вероятнее слова "полке". '+
+    (T===1 ? "Попробуй уменьшить или увеличить T." : "Порядок слов сохранился.");
+}
+document.querySelectorAll("[data-value]").forEach(b=>b.onclick=()=>compare(+b.dataset.value));
+compare(1);
+
+const forms=[...document.querySelectorAll("form")];
+function progress() {
+  const complete=forms.filter(f=>f.dataset.result);
+  const right=complete.filter(f=>f.dataset.result==="yes").length;
+  $("score").textContent="Отвечено "+complete.length+" из "+forms.length+" · верно "+right;
+}
+function clearFeedback(form) {
+  delete form.dataset.result;
+  form.querySelector(".feedback").textContent="";
+  form.querySelectorAll("label").forEach(l=>l.classList.remove("correct","wrong"));
+  const link=form.querySelector(".trycase");
+  if (link) link.hidden=true;
+}
+forms.forEach(form=>{
+  form.addEventListener("change",()=>{clearFeedback(form);progress();});
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const selected=form.querySelector(":checked");
+    const ok=selected.value===form.dataset.key;
+    form.dataset.result=ok?"yes":"no";
+    form.querySelectorAll("input").forEach(item=>{
+      item.parentNode.classList.toggle("correct",item.value===form.dataset.key);
+      item.parentNode.classList.toggle("wrong",item.checked && !ok);
+    });
+    const text=form.querySelector(".feedback");
+    text.classList.toggle("miss",!ok);
+    const correct=form.querySelector('input[value="'+form.dataset.key+'"]').parentNode.textContent.trim();
+    text.textContent=(ok ? "Верно. " : "Верный ответ – "+correct.replace(/\.$/,"")+". ")+form.dataset.explanation;
+    const link=form.querySelector(".trycase");
+    if (link) link.hidden=false;
+    progress();
+  };
+});
+document.querySelectorAll(".trycase").forEach(link=>{
+  link.onclick=()=>{
+    stop();show(TOPIC.cases[+link.dataset.case]);
+    $("return").href="#"+link.closest("form").id;
+    $("return").hidden=false;
+  };
+});
+$("again").onclick=()=>{
+  forms.forEach(f=>{f.reset();clearFeedback(f);});
+  document.querySelectorAll("form details").forEach(d=>d.open=false);
+  $("return").hidden=true;
+  progress(); location.hash="practice"; forms[0].querySelector("input").focus({preventScroll:true});
+};
+const links=[...document.querySelectorAll("nav a")];
+function readPosition() {
+  $("reading").style.width=(scrollY/(document.documentElement.scrollHeight-innerHeight)*100)+"%";
+  const current=links.filter(link=>document.querySelector(link.hash).getBoundingClientRect().top<=145).pop();
+  links.forEach(l=>l.classList.toggle("active",l===current));
+}
+addEventListener("scroll",readPosition,{passive:true});
+readPosition();
+</script>
+</body></html>
