@@ -3,160 +3,200 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Как агент готовит интерактивные уроки по обработке языка. Меняйте параметры модели, проверяйте свои ответы и изучайте результаты эксперимента.">
-  <title>NLP в движении – интерактивные уроки</title>
+  <title>Агент для создания уроков по NLP</title>
+  <meta name="description" content="Как проверить урок, который написала языковая модель? Разбор ошибки, три способа генерации, результаты эксперимента и четыре открытых урока.">
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="site.css">
-  <script defer src="site.js"></script>
+  <link rel="stylesheet" href="site.css?v=3">
+  <script defer src="site.js?v=3"></script>
 </head>
 <body>
-<a class="skip" href="#start">К содержанию</a>
-<header><div class="wrap bar">
-  <a class="brand" href="#start"><img src="mark.svg" alt="" width="34" height="32">NLP в движении</a>
-  <nav aria-label="Разделы сайта">
-    <a href="#agent">Как работает агент</a><a href="#results">Результаты</a><a href="#library">Уроки</a>
+<header>
+  <a class="brand" href="#show/start"><img src="mark.svg" width="35" height="32" alt="">NLP в движении</a>
+  <nav aria-label="Презентация">
+    <button id="contents" aria-haspopup="dialog" aria-controls="menu">Содержание</button>
+    <a href="#library">Уроки</a>
+    <button id="full" aria-label="Во весь экран" title="Во весь экран (F)" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+    </button>
   </nav>
-  <a class="present" id="present" href="#show/start">
-    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M3 4h18M5 4v12h14V4M12 16v5m-4 0 4-4 4 4"/><path d="m11 8 3 2-3 2Z" fill="currentColor"/></svg>
-    <span>Режим показа</span>
-  </a>
-</div></header>
+</header>
 <main>
-<section id="start" class="page hero" aria-labelledby="heading">
- <div class="wrap split">
-  <div class="copy">
-   <h1 id="heading">Интерактивные<br>уроки по <em>NLP</em></h1>
-   <p class="lead">Агент превращает вопрос о языке в урок с экспериментом и практикой. Меняйте параметры модели и сразу проверяйте свои догадки.</p>
-   <div class="actions"><a class="primary" id="explore" href="lessons/sampling.html">Открыть первый урок</a><a href="#library">Все уроки</a></div>
-  </div>
-  <figure class="words">
-   <svg class="tree" viewBox="0 0 560 310" role="img" aria-labelledby="tree-title tree-desc">
-    <title id="tree-title">Как модель продолжит фразу "Кот уснул на"?</title>
-    <desc id="tree-desc">Пять вариантов продолжения. Чем толще линия, тем вероятнее слово.</desc>
-    <defs>
-      <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#d9e0ed"/></pattern>
-      <radialGradient id="fade"><stop offset="0" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
-      <mask id="soft"><ellipse cx="273" cy="155" rx="244" ry="215" fill="url(#fade)"/></mask>
-    </defs>
-    <rect width="560" height="310" fill="url(#dots)" mask="url(#soft)"/>
-    <text class="phrase" x="4" y="163">Кот уснул на</text>
-    <g class="branches" fill="none" stroke-linecap="round">
-      <path d="M174 155 C246 155 246 39 342 39" stroke="#3659df" stroke-width="14"/>
-      <path d="M174 155 C259 155 264 97 342 97" stroke="#008b7b" stroke-width="9"/>
-      <path d="M174 155 H342" stroke="#f48950" stroke-width="7"/>
-      <path d="M174 155 C259 155 264 213 342 213" stroke="#8960bd" stroke-width="4"/>
-      <path d="M174 155 C246 155 246 271 342 271" stroke="#498ab8" stroke-width="2"/>
+<section id="start" data-name="Задача проекта" aria-labelledby="title">
+  <div class="split cover">
+    <div>
+      <h1 id="title">Агент для создания уроков по&nbsp;<em>NLP</em></h1>
+      <p class="lead">Я поручил модели подготовить лекцию, практику и тест. Как проверить, что по&nbsp;такому уроку можно учиться?</p>
+    </div>
+    <figure class="fork" aria-label="Два продолжения фразы про кота">
+      <svg viewBox="0 0 310 160" aria-hidden="true" class="cat" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#223454" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(6 4)">
+      <path d="M37 136Q5 117 28 110C57 100 231 102 268 110Q287 115 272 126Q278 143 253 143L56 145Q39 146 37 136Z" fill="#91abff"/>
+      <path d="M33 118Q55 111 87 121T146 124Q186 117 226 122Q266 124 274 116" stroke="#516fc7" stroke-width="2"/>
+      <path d="M51 130l-7 12m26-14-10 15m30-13-9 13m26-13-9 13m26-12-9 12m26-11-9 11m26-11-9 11m26-11-9 11m26-12-9 11m26-13-9 13m26-14-9 14m26-14-9 14" stroke="#5b7cd9" stroke-width="2"/>
+      <g class="breath">
+        <path d="M72 99C74 66 114 22 174 26C230 28 256 70 245 100C240 118 174 117 128 112Z" fill="#ffae52"/>
+        <path d="M140 31Q139 48 154 55Q149 43 154 28M160 27Q161 44 175 49L171 27M182 27Q187 43 198 47L194 30" fill="#e47736" stroke="none"/>
+        <path d="M153 28Q142 42 152 51M169 27Q163 38 171 44M184 28Q181 36 189 42" stroke="#b35128" stroke-width="2.6"/>
+        <path d="M176 96q-15-17-35-9" stroke="#a64721"/>
+      </g>
+      <path d="M223 74C257 101 235 123 206 123L113 123C91 122 90 104 111 103C146 102 204 112 202 92C200 83 178 82 176 98" fill="#ffb458"/>
+      <path d="M154 106l3 16m14-16 4 16m29-21 7 20m4-28 15 15" stroke="#b35128" stroke-width="3"/>
+      <path d="M36 58Q27 13 44 22L74 44Q88 41 98 46Q138 8 126 60C151 83 131 111 106 114C67 123 15 107 36 58Z" fill="#ffb458"/>
+      <path d="M43 54l-3-22 21 15m48-1 13-13-3 20" fill="#ff8967" stroke-width="2.1"/>
+      <path d="M64 46q0 12 9 14m2-16q2 11 8 15m3-15q2 9 7 12" stroke="#b35128" stroke-width="3.3"/>
+      <path d="M62 88Q77 75 84 87Q98 77 103 91Q106 109 81 110Q56 109 62 88" fill="#fff1d2" stroke="none"/>
+      <path d="M48 75q8 11 17 1m31 0q8 9 17-2m-37 12l5 4 5-4Z" fill="#223454"/>
+      <path d="M48 75q8 11 17 1m31 0q8 9 17-2" stroke-width="3.2" fill="#ffb458"/>
+      <path d="M81 90v4q-5 5-10 0m10 0q5 5 10 0M47 88l-32-3m32 9-28 4m93-12 30-7m-28 12 27 3" stroke-width="2.1"/>
+      <path d="M62 114Q50 103 41 108Q29 115 44 120H63Q75 118 62 114M97 117Q92 107 106 104Q124 100 127 113Q128 121 117 121H101Q96 121 97 117" fill="#fff0d6"/>
+      <path d="M46 114l-1 5m7-5v5m54-5v6m6-6 1 5" stroke-width="1.8"/>
     </g>
-    <g class="nodes"><circle cx="174" cy="155" r="8" fill="#1e2b43"/>
-      <circle cx="342" cy="39" r="9" fill="#3659df"/><circle cx="342" cy="97" r="7" fill="#008b7b"/>
-      <circle cx="342" cy="155" r="6" fill="#f48950"/><circle cx="342" cy="213" r="5" fill="#8960bd"/><circle cx="342" cy="271" r="4" fill="#498ab8"/>
-    </g>
-    <g class="tokens"><text x="364" y="46">диване</text><text x="364" y="104">ковре</text><text x="364" y="162">кресле</text><text x="364" y="220">полке</text><text x="364" y="278">клавиатуре</text></g>
-    <g class="chances" text-anchor="end"><text x="556" y="45">40%</text><text x="556" y="103">25%</text><text x="556" y="161">20%</text><text x="556" y="219">10%</text><text x="556" y="277">5%</text></g>
-   </svg>
-   <div class="slider"><label for="temperature">Температура</label><output for="temperature" id="temp">1,00</output>
-    <input id="temperature" type="range" min="0.5" max="2" step="0.05" value="1" aria-describedby="hint">
-    <button id="reset" title="Вернуть температуру к 1" aria-label="Вернуть температуру к 1"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
-   </div>
-   <figcaption id="hint">Что будет с шансом слова "клавиатуре", если повысить температуру?</figcaption>
-  </figure>
- </div>
-</section>
-<section class="page process" id="agent" aria-labelledby="a-title">
- <div class="wrap">
-  <h2 id="a-title">Как агент готовит урок</h2>
-  <div class="workflow">
-   <div class="stages" aria-label="Этапы работы">
-    <button aria-controls="brief" aria-expanded="true">Вопрос студента</button>
-    <button aria-controls="explain" aria-expanded="false">Разбор на примере</button>
-    <button aria-controls="try" aria-expanded="false">Эксперимент</button>
-    <button aria-controls="check" aria-expanded="false">Проверка и сохранение</button>
-   </div>
-   <div class="sample">
-    <article id="brief">
-     <p>В конструкторе выбираю модель и глубину урока – 4, 7 или 10 разделов. Прошу объяснить сглаживание биграмм на примере пары слов.</p>
-     <blockquote>Как оценить вероятность слова <em>"воду"</em> после <em>"пью"</em>, если такой пары нет в тексте?</blockquote>
-     <button data-step="1">Посмотреть разбор</button>
-    </article>
-    <article id="explain" hidden>
-     <p>В учебном тексте после "пью" трижды идёт "чай", один раз "кофе" и ни разу "воду". По одним частотам вероятность слова "воду" равна нулю.</p>
-     <div class="math">0 / 4 = 0%</div>
-     <p>Агент предлагает прибавить одно и то же число <i>k</i> ко всем трём счётчикам. Так шанс появится даже у слова, которое ещё не встречалось в паре.</p>
-     <button data-step="2">Изменить счётчики</button>
-    </article>
-    <article id="try" hidden>
-     <p>Что произойдёт с вероятностью слова "воду", если увеличить прибавку <i>k</i>?</p>
-     <div class="k" role="group" aria-label="Прибавка к каждому счётчику"><button aria-pressed="false">0</button><button aria-pressed="true">1</button><button aria-pressed="false">2</button><button aria-pressed="false">4</button></div>
-     <div class="probabilities"><div>чай<span></span><b></b></div><div>кофе<span></span><b></b></div><div>воду<span></span><b></b></div></div>
-     <p id="calculation" aria-live="polite"></p>
-     <button data-step="3">Как агент проверяет главу</button>
-    </article>
-    <article id="check" hidden>
-     <p>По тексту главы агент придумывает задания и анимацию. Код пересчитывает выражения и ищет пересечения подписей. Модель сверяет главу со схемой и сценами анимации.</p>
-     <p>После правки агент повторяет проверку. Если за три прохода редактор не одобрит главу, агент остановит сборку.</p>
-     <p>Готовый урок открывается в браузере. В нём можно решить задачу на новом примере.</p>
-     <a href="lessons/add-k.html#practice">Решить задачу</a>
-    </article>
-   </div>
+    <path d="M269 25Q269 35 259 36Q269 36 269 48Q270 36 279 36Q269 35 269 25Z" fill="#fac454" stroke-width="1.9"/>
+    <path d="M282 70q0 8-7 8 7 0 7 8 0-8 7-8-7 0-7-8M17 33q0 6-5 6 5 0 5 6 0-6 5-6-5 0-5-6" fill="#fff" stroke-width="1.8"/>
+    <g class="sleep" stroke="#526fd5"><path d="M74 24l9-2-7 11 9-2m7-20 13-3-9 16 13-3"/></g>
+  </g>
+</svg>
+      <figcaption>Кот уснул на…</figcaption>
+      <svg class="paths" viewBox="0 0 400 74" aria-hidden="true">
+        <path d="M200 6 C200 52 100 19 100 66" stroke="var(--blue)"/>
+        <path d="M200 6 C200 52 300 19 300 66" stroke="var(--teal)"/>
+        <circle cx="200" cy="6" r="5" fill="currentColor"/><circle cx="100" cy="66" r="5" fill="var(--blue)"/><circle cx="300" cy="66" r="5" fill="var(--teal)"/>
+      </svg>
+      <div><span>диване</span><span>ковре</span></div>
+    </figure>
   </div>
- </div>
 </section>
-<section class="page review" id="review" aria-labelledby="r-title">
- <div class="wrap">
-  <h2 id="r-title">Что замечает редактор</h2>
-  <p class="intro">В две версии урока о LoRA я специально внёс по три ошибки. В примере исходный слой содержит 4 096 × 4 096 весов, ранг адаптера равен 8.</p>
-  <div class="corrections">
-   <div class="pair"><span>В уроке</span><span>Ошибка</span><span>Верный разбор</span></div>
-   <div class="pair"><strong>Формула</strong><span>2 × 4 096 × 8 = <del>65 335</del></span><span>2 × 4 096 × 8 = <ins>65 536</ins></span></div>
-   <div class="pair"><strong>Схема</strong><span>На входе <del>8 192</del> координаты</span><span>На входе <ins>4 096</ins> координат</span></div>
-   <div class="pair"><strong>Анимация</strong><span>Обучается исходная матрица. Доля весов – <del>39%</del>.</span><span>Обучаются две матрицы адаптера. Это <ins>0,39%</ins> от числа весов слоя.</span></div>
+<section id="case" data-name="Ошибка в практике" aria-labelledby="case-h">
+  <h2 id="case-h">Вероятность верна. Почему ответ неверный?</h2>
+  <div class="split">
+    <div>
+      <p>При <b>T = 1</b> шансы пяти слов – 40, 25, 20, 10 и 5%. При <b>top-p = 0,65</b> суммы первых двух шансов уже хватает. Остальные слова исключаем.</p>
+      <p class="formula">0,40 / 0,65 ≈ <em>61,5%</em></p>
+      <p>В первом черновике модель верно посчитала шанс слова "диване" и выбрала его при <b>u = 0,63</b>. Но метка уже во втором интервале.</p>
+    </div>
+    <div class="lab">
+      <p class="sentence">Кот уснул на <strong id="word">ковре</strong>.</p>
+      <div class="scale" aria-hidden="true"><span>диване · 61,5%</span><span>ковре · 38,5%</span><i></i></div>
+      <div class="axis" aria-hidden="true"><span>0</span><span>≈ 0,615</span><span>1</span></div>
+      <div class="control"><label for="draw">Метка u = <output id="value" for="draw">0,63</output></label><button id="reset">Вернуть 0,63</button></div>
+      <input id="draw" type="range" min="0" max="0.99" step="0.01" value="0.63">
+      <p class="small">Сдвиньте метку с 0,63 до 0,60. Вероятности останутся прежними, а слово изменится.</p>
+    </div>
   </div>
-  <p class="note">Обе модели нашли все три ошибки с первого прохода. После трёх проверок GPT-6.2 Sol одобрила урок, а Swift-Qwen остановила сборку из-за других замечаний к тесту и анимации.</p>
-  <a class="more" href="lessons/lora.html">Открыть урок о LoRA</a>
- </div>
+  <div class="footnote links"><span>Урок "Где уснёт кот?"</span><a href="lessons/sampling.html?case=2#lab">Эксперимент</a><a href="lessons/sampling.html#story">Разбор</a><a href="lessons/sampling.html#practice">Практика</a><a href="lessons/sampling.html#quiz">Тест</a></div>
 </section>
-<section class="page results" id="results" aria-labelledby="s-title">
- <div class="wrap">
-  <h2 id="s-title">Когда достаточно одного запроса?</h2>
-  <p class="intro">Swift-Qwen трижды решала одни и те же три задачи на выбор следующего слова. Я сверил ответы с расчётом программы.</p>
-  <div class="stats">
-    <table aria-label="Результаты девяти решений по каждому способу">
-     <thead><tr><th>Способ</th><th>Решено верно</th><th>Вызовы</th><th>Токены</th></tr></thead>
-     <tbody>
-      <tr><th>Один запрос</th><td><span style="--score:2">2 из 9</span></td><td>1</td><td>2 742</td></tr>
-      <tr><th>Запрос с готовыми расчётами</th><td><span style="--score:9">9 из 9</span></td><td>1</td><td>3 010</td></tr>
-      <tr><th>Агент с калькулятором и правкой</th><td><span style="--score:9">9 из 9</span></td><td>3</td><td>10 438</td></tr>
-     </tbody>
-    </table>
+<section id="agent" data-name="Как агент исправил ответ" data-tone="ink" aria-labelledby="agent-h">
+  <h2 id="agent-h">Модель выбирает действие, Python считает</h2>
+  <div class="split trace">
+    <div>
+      <p>Модель получает черновик и список ошибок. Она может запросить расчёт, внести правки или предложить завершить работу.</p>
+      <p>В первом прогоне модель запросила расчёт всех трёх задач. После правки проверка приняла все три решения. В двух других прогонах агент запросил расчёт только для задач 1 и 3.</p>
+    </div>
+    <figure class="log">
+      <figcaption>Seed 17 <span>Задача 2</span></figcaption>
+      <dl>
+        <div><dt>Черновик</dt><dd>2 · 61,5% · <s>диване</s></dd></div>
+        <div><dt>Ошибка</dt><dd>token</dd></div>
+        <div><dt>Действие</dt><dd>calculate(1, 2, 3)</dd></div>
+        <div><dt>Правка</dt><dd>2 · 61,5% · <b>ковре</b></dd></div>
+      </dl>
+    </figure>
   </div>
-  <p class="note">На этих задачах готовых расчётов хватило для всех девяти решений. Агент дал такой же результат и потратил примерно в 3,5 раза больше токенов.</p>
-  <details><summary>Как считали и где модель ошиблась</summary>
-   <div class="method">
-    <p>Для зачёта должны совпасть все три ответа – сколько вариантов осталось после отбора, какова вероятность слова "диване" и какое слово выбрала модель. Вызовы и токены – медианы на комплект из трёх задач, включая запросы и ответы.</p>
-    <p>При температуре 1 и пороге top-p 0,65 остаются два слова. После нормировки вероятность слова "диване" равна 0,40 / 0,65 ≈ 0,615. Случайная метка 0,63 попадает во второй интервал. Модель выбрала "диване", а после пересчёта агент исправил ответ на "ковре".</p>
-    <p>Первый ответ служил и базовым вариантом, и черновиком агента. Тот же калькулятор давал эталон. Опыт проверяет точность решений на одной теме. Как изменились знания студентов, я не измерял.</p>
-    <a href="lessons/sampling.html?case=2#lab">Воспроизвести пример</a>
-   </div>
-  </details>
- </div>
+  <p class="footnote">В эксперименте я ограничил цикл двумя раундами правки. Python сохраняет действия модели и результаты проверок в <code>trace.json</code>.</p>
 </section>
-<section class="page library" id="library" aria-labelledby="l-title">
- <div class="wrap">
-  <h2 id="l-title">Открытые уроки</h2>
-  <p class="intro">Четыре готовые главы с заданиями и проверкой ответов. Для работы с ними достаточно браузера.</p>
-  <div class="shelf">
-   <a href="lessons/sampling.html"><strong>Температура и top-p</strong><span>Как модель выбирает следующее слово?</span></a>
-   <a href="lessons/add-k.html"><strong>Сглаживание биграмм</strong><span>Что делать, если пара слов не встретилась в тексте?</span></a>
-   <a href="lessons/attention.html"><strong>Механизм внимания</strong><span>Как токен получает информацию из контекста?</span></a>
-   <a href="lessons/lora.html"><strong>Дообучение с LoRA</strong><span>Какие параметры модели меняются при обучении?</span></a>
+<section id="method" data-name="Условия сравнения" aria-labelledby="method-h">
+  <h2 id="method-h">Нужен ли агент, если расчёты уже есть?</h2>
+  <p class="intro">Я сравнил три способа подготовить один урок. В каждом повторе первый ответ модели служил и базовым вариантом, и черновиком агента.</p>
+  <ol class="lines">
+    <li><b>Один запрос</b><span>Модель получает условия и сама выводит ответы.</span></li>
+    <li><b>Запрос с расчётами</b><span>К тем же условиям я сразу добавляю все результаты Python.</span></li>
+    <li><b>Агент</b><span>После проверки черновика модель решает, что пересчитать и исправить.</span></li>
+  </ol>
+  <p class="footnote">Для всех вариантов я использовал одну локальную модель Swift-Qwen и три задачи с разными T и top-p. Повторил опыт с тремя значениями seed – 17, 29 и 43.</p>
+</section>
+<section id="results" data-name="Точность и затраты" aria-labelledby="results-h">
+  <h2 id="results-h">С готовыми расчётами верны все 9 решений</h2>
+  <p class="intro">Для зачёта должны совпасть все три поля – число оставшихся слов, вероятность первого слова и выбранное продолжение.</p>
+  <table class="scores">
+    <thead><tr><th>Вариант</th><th>Верные решения</th><th>Поля</th><th>Вызовы</th><th>Токены</th></tr></thead>
+    <tbody>
+      <tr><th>Один запрос</th><td><span class="meter" data-score="2" aria-hidden="true"></span>2/9</td><td>11/27</td><td>1</td><td>2 742</td></tr>
+      <tr><th>Запрос с расчётами</th><td><span class="meter" data-score="9" aria-hidden="true"></span>9/9</td><td>27/27</td><td>1</td><td>3 010</td></tr>
+      <tr><th>Агент</th><td><span class="meter" data-score="9" aria-hidden="true"></span>9/9</td><td>27/27</td><td>3</td><td>10 438</td></tr>
+    </tbody>
+  </table>
+  <p class="finding">При той же точности агент потратил <strong>в 3,47 раза больше токенов</strong>.</p>
+  <p class="small">Вызовы и токены на входе и выходе – медианы за урок, включая черновик, без судьи. Эталон и подсказки дал один калькулятор. Всего три повтора трёх задач.</p>
+</section>
+<section id="judge" data-name="Оценка текста и ошибка в тесте" aria-labelledby="judge-h">
+  <h2 id="judge-h">Практика верна, а в тесте ошибка</h2>
+  <div class="split judge">
+    <div>
+      <h3>Как судила модель</h3>
+      <p>На первом прогоне та же модель сравнила анонимные уроки в обоих порядках. При перестановке оценка лекции менялась.</p>
+      <p>Практику агента судья дважды предпочёл базовой. В паре с готовыми расчётами по практике вышла ничья. По тестам оба раза выиграл вариант с расчётами.</p>
+    </div>
+    <div class="question">
+      <h3>Seed 29 · Вопрос 3</h3>
+      <p>В какой из трёх интервалов попадает метка u = 0,5?</p>
+      <div class="intervals"><span>[0; 0,5)</span><span>[0,5; 0,8)</span><span>[0,8; 1)</span></div>
+      <p>Ключ указывал на <s>первый</s> интервал. В пояснении модель верно назвала <b>второй</b>.</p>
+    </div>
   </div>
-  <p class="fine">Новые главы создаёт конструктор на Python с локальной моделью в Ollama или через Codex, OpenAI и OpenRouter.</p>
- </div>
+  <p class="footnote">Я передал редактору текст выбранного ответа вместо номера. При повторной проверке этого примера ключ совпал с объяснением.</p>
+</section>
+<section id="studio" data-name="Устройство конструктора" aria-labelledby="studio-h">
+  <h2 id="studio-h">Как проверить урок на новой теме?</h2>
+  <p class="intro">В конструкторе я заранее не знаю заданий и ключей. За вычисления отвечает код, за смысловую согласованность – модель.</p>
+  <div class="pipeline">
+    <div><h3>Сборка главы</h3><p>Модель пишет главу по схеме JSON. По готовому тексту придумывает практику, эксперимент и сцены анимации.</p></div>
+    <div><h3>Проверка кодом</h3><p>Python пересчитывает числовые ответы и проверяет структуру сцен. KaTeX проверяет синтаксис формул.</p></div>
+    <div><h3>Редактура</h3><p>Модель сверяет текст, схемы и подписи. После правок код запускает проверку заново. Всего до трёх проходов.</p></div>
+  </div>
+  <div class="gate"><b>Сохранение в библиотеку</b><span>Урок попадает в библиотеку после одобрения редактора и всех проверок кодом. Если остались ошибки, сборка останавливается.</span></div>
+</section>
+<section id="review" data-name="Проверка редактора на LoRA" aria-labelledby="review-h">
+  <h2 id="review-h">Замечает ли редактор подмену данных?</h2>
+  <div class="split errors">
+    <div>
+      <p>Для проверки я внёс по три ошибки в копии двух разных глав про LoRA. Матрица слоя 4096 × 4096 заморожена. При ранге 8 размеры обучаемых матриц – 4096 × 8 и 8 × 4096.</p>
+      <p class="formula">2 × 4096 × 8 = <em>65 536</em></p>
+      <p class="small">Это 0,39% от числа весов одного исходного слоя.</p>
+    </div>
+    <dl class="corrections">
+      <div><dt>Число весов в формуле</dt><dd><s>65 335</s><b>65 536</b></dd></div>
+      <div><dt>Размерность на схеме</dt><dd><s>8192</s><b>4096</b></dd></div>
+      <div><dt>Что обучается в анимации</dt><dd><s>База W</s><b>Матрицы A и B</b></dd></div>
+    </dl>
+  </div>
+  <p class="footnote">Обе модели устранили три подмены на первом проходе. GPT-6.2 Sol затем одобрил свою главу. У Swift-Qwen остались замечания к тесту и анимации, поэтому код остановил сохранение. <a href="lessons/lora.html">Урок про LoRA</a></p>
+</section>
+<section id="end" data-name="Вывод и следующий эксперимент" data-tone="ink" aria-labelledby="end-h">
+  <h2 id="end-h">Когда я бы выбрал агента?</h2>
+  <div class="conclusions">
+    <div><h3>Задачи с известной формулой</h3><p>Передам готовые расчёты в один запрос. На трёх задачах этого хватило для той же точности при меньшем расходе токенов.</p></div>
+    <div><h3>Новая глава с практикой и схемами</h3><p>Здесь полезна возможность найти противоречие между частями урока, исправить его или остановить публикацию.</p></div>
+  </div>
+  <p class="footnote">Я измерил точность ключей. Чтобы проверить, как урок влияет на знания, я бы дал двум группам разные версии урока, а затем одни и те же новые задачи без подсказок.</p>
+</section>
+<section id="library" data-name="Библиотека" aria-labelledby="lib-h">
+  <h2 id="lib-h">Четыре урока для демонстрации</h2>
+  <div class="library">
+    <a href="lessons/sampling.html"><b>Температура и top-p</b><span>Как модель выбирает следующее слово?</span></a>
+    <a href="lessons/add-k.html"><b>Сглаживание биграмм</b><span>Как оценить вероятность пары, которой не было в тексте?</span></a>
+    <a href="lessons/attention.html"><b>Механизм внимания</b><span>Как токен получает информацию из контекста?</span></a>
+    <a href="lessons/lora.html"><b>Дообучение с LoRA</b><span>Какие параметры модели меняются при обучении?</span></a>
+  </div>
+  <p class="footnote">На сайте доступны готовые уроки с интерактивными заданиями. Для генерации новых глав я запускаю конструктор локально.</p>
 </section>
 </main>
-<footer><div class="wrap"><a class="brand" href="#start"><img src="mark.svg" alt="" width="27" height="26">NLP в движении</a><a href="#start">Наверх</a></div></footer>
-<div class="player" hidden>
- <button id="exit">Выйти из показа</button>
- <div><button id="prev">Назад</button><output aria-live="polite" id="count"></output><button id="next">Дальше</button></div>
-</div>
-</body></html>
+<footer>
+  <div role="status"><span id="counter"></span><span id="caption"></span></div>
+  <div class="controls"><button id="prev" title="Предыдущий слайд (←)">Назад</button><button id="next" title="Следующий слайд (→)">Дальше</button></div>
+</footer>
+<dialog id="menu" aria-label="Содержание"><form method="dialog"><h3>Содержание</h3><button aria-label="Закрыть">×</button></form>
+  <nav aria-label="Перейти к разделу"></nav>
+</dialog>
+</body>
+</html>

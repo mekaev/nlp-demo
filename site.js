@@ -1,99 +1,106 @@
 "use strict";
-const byId=id=>document.getElementById(id);
-const select=selector=>Array.from(document.querySelectorAll(selector));
-const base=[.4,.25,.2,.1,.05];
-const range=byId('temperature');
-const bars=select('.branches path');
-const labels=select('.chances text');
-const endpoints=select('.nodes circle').slice(1);
-const words=select('.tokens text').map(t=>t.textContent);
-const percent=x=> (100*x).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%';
-function update(){
-  const t=Number(range.value);
-  const weights=base.map(x=>Math.pow(x,1/t));
-  const sum=weights.reduce((a,b)=>a+b,0);
-  const prob=weights.map(w=>w/sum);
-  byId('temp').textContent=t.toFixed(2).replace('.',',');
-  range.style.setProperty('--left',100*(t-.5)/1.5+'%');
-  prob.forEach((v,i)=>{
-    labels[i].textContent=percent(v);
-    bars[i].setAttribute('stroke-width',1+33*v);
-    endpoints[i].setAttribute('r',3.3+14*v);
+
+const byId = id => document.getElementById(id);
+const pages = Array.from(document.querySelectorAll("main section"));
+const last = pages.length - 1;
+const menu = byId("menu");
+const number = n => String(n).padStart(2, "0");
+const hash = n => n === last ? "#library" : "#show/" + pages[n].id;
+const links = pages.map((section, index) => {
+  const link = document.createElement("a");
+  link.href = hash(index);
+  const marker = document.createElement("span");
+  marker.textContent = index === last ? "+" : number(index + 1);
+  link.append(marker, section.dataset.name);
+  link.onclick = () => menu.close();
+  menu.querySelector("nav").append(link);
+  return link;
+});
+
+let current = 0;
+let returnPage = 0;
+function render() {
+  const id = location.hash.replace(/^#(show\/)?/, "");
+  const index = pages.findIndex(page => page.id === id);
+  if (index === last && current !== last) returnPage = current;
+  current = Math.max(0, index);
+  const page = pages[current];
+  document.body.classList.toggle("dark", page.dataset.tone === "ink");
+  pages.forEach((section, n) => {
+    section.hidden = n !== current;
+    if (n === current) links[n].setAttribute("aria-current", "step");
+    else links[n].removeAttribute("aria-current");
   });
-  byId('tree-desc').textContent=words.map((w,i)=>w+' '+percent(prob[i])).join(', ');
-  byId('hint').textContent=t===1?'Что будет с шансом слова "клавиатуре", если повысить температуру?':
-    t>1?'Шансы сблизились. Вероятность слова "клавиатуре" выросла с 5% до '+percent(prob[4])+'.':
-    'Лидер стал заметнее. Вероятность слова "диване" выросла с 40% до '+percent(prob[0])+'.';
-  byId('explore').href='lessons/sampling.html'+(t===1?'':'?T='+t+'#lab');
+  document.title = page.querySelector("h1,h2").textContent + " – NLP в движении";
+  byId("counter").textContent = current === last ? "Приложение" : number(current + 1) + " / " + number(last);
+  byId("caption").textContent = page.dataset.name;
+  byId("prev").disabled = current === 0;
+  byId("next").textContent = current === last ? "К началу" : current === last - 1 ? "К урокам" : "Дальше";
+  window.scrollTo(0, 0);
 }
-range.addEventListener('input',update);
-byId('reset').onclick=()=>{range.value='1';update()};
-update();
-const stages=select('.stages button');
-function step(number,focus=false){
-  stages.forEach((button,j)=>{
-    button.setAttribute('aria-expanded',String(j===number));
-    byId(button.getAttribute('aria-controls')).hidden=j!==number;
-  });
-  if(focus)stages[number].focus({preventScroll:true});
+function go(n) {
+  if (n < 0 || n > last) return;
+  location.hash = hash(n);
 }
-stages.forEach((b,j)=>b.onclick=()=>step(j));
-select('[data-step]').forEach(b=>b.onclick=()=>step(+b.dataset.step,true));
-const options=select('.k button');
-const rows=select('.probabilities div');
-function smooth(k){
-  options.forEach(b=>b.setAttribute('aria-pressed',String(+b.textContent===k)));
-  const total=4+3*k;
-  [3,1,0].forEach((v,j)=>{
-    const p=(v+k)/total;
-    rows[j].querySelector('span').style.setProperty('--chance',(100*p)+'%');
-    rows[j].querySelector('b').textContent=percent(p);
-  });
-  const sign=(1000*k)%total===0?' = ':' ≈ ';
-  byId('calculation').textContent='Сумма счётчиков равна 4 + 3 × '+k+' = '+total+'. Шанс слова "воду" равен '+k+' / '+total+sign+percent(k/total)+'.';
-}
-options.forEach(b=>b.onclick=()=>smooth(+b.textContent));
-smooth(1);
-const root=document.documentElement;
-const pages=select('.page');
-const player=document.querySelector('.player');
-let page=-1;
-function render(){
-  const wasShowing=page>=0;
-  page=pages.findIndex(s=>location.hash==='#show/'+s.id);
-  const active=page>=0;
-  root.classList.toggle('show',active);
-  player.hidden=!active;
-  pages.forEach((s,j)=>{s.hidden=active&&j!==page});
-  if(active){
-    byId('count').textContent=(page+1)+' / '+pages.length;
-    byId('prev').disabled=page===0;
-    byId('next').textContent=page===pages.length-1?'Завершить':'Дальше';
-    document.title=pages[page].querySelector('h1,h2').innerText.replace(/\s+/g,' ')+' – NLP в движении';
-    window.scrollTo(0,0);
-    if(!wasShowing)byId('next').focus({preventScroll:true});
-  }else if(wasShowing){
-    document.title='NLP в движении – интерактивные уроки';
-    (byId(location.hash.slice(1))||pages[0]).scrollIntoView({behavior:'instant'});
-    byId('present').focus({preventScroll:true});
+byId("prev").onclick = () => go(current === last ? returnPage : current - 1);
+byId("next").onclick = () => go(current === last ? 0 : current + 1);
+byId("contents").onclick = () => menu.showModal();
+menu.addEventListener("click", event => {
+  if (event.target === menu) {
+    const rect = menu.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) menu.close();
+  }
+});
+const full = byId("full");
+full.hidden = !document.fullscreenEnabled;
+full.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (error) {
+    full.title = "Полноэкранный режим недоступен. Используйте режим презентации браузера.";
+    console.warn(error);
+  }
+};
+document.addEventListener("fullscreenchange", () => {
+  full.ariaLabel = document.fullscreenElement ? "Свернуть" : "Во весь экран";
+  full.title = full.ariaLabel + " (F)";
+});
+document.addEventListener("keydown", event => {
+  if (menu.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target.matches("input") && !["PageUp", "PageDown", "Escape"].includes(event.key)) return;
+  switch (event.key) {
+    case "ArrowRight": case "PageDown": go(current + 1); break;
+    case "ArrowLeft": case "PageUp": byId("prev").click(); break;
+    case "Home": go(0); break;
+    case "End": go(last - 1); break;
+    case "Escape": if (current === last) go(returnPage); else event.target.blur(); break;
+    default: if (event.code === "KeyF" && !full.hidden) full.click(); else return;
+  }
+  event.preventDefault();
+});
+
+for (const meter of document.querySelectorAll(".meter")) {
+  for (let n = 0; n < 9; n++) {
+    const cell = document.createElement("i");
+    if (n < Number(meter.dataset.score)) cell.className = "hit";
+    meter.append(cell);
   }
 }
-function go(next){
-  const toShow=next>=0&&next<pages.length;
-  const hash=toShow?'#show/'+pages[next].id:'#'+pages[page].id;
-  history.replaceState(null,'',hash);
-  render();
+
+const draw = byId("draw");
+function updateExample() {
+  const u = Number(draw.value);
+  const first = u < .40 / .65;
+  byId("word").textContent = first ? "диване" : "ковре";
+  byId("word").style.color = first ? "var(--blue)" : "var(--teal)";
+  byId("value").textContent = u.toFixed(2).replace(".", ",");
+  document.querySelector(".scale i").style.left = (100 * u) + "%";
+  draw.setAttribute("aria-valuetext", byId("value").textContent + ", " + byId("word").textContent);
 }
-byId('next').onclick=()=>go(page+1);
-byId('prev').onclick=()=>go(page-1);
-byId('exit').onclick=()=>go(-1);
-document.addEventListener('keydown',e=>{
-  if(page<0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
-  if(e.key==='Escape'){go(-1);return}
-  if(e.target.matches?.('input,textarea,select'))return;
-  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(page+1)}
-  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();if(page>0)go(page-1)}
-});
-window.addEventListener('hashchange',render);
-window.addEventListener('pageshow',()=>{update();render()});
+draw.oninput = updateExample;
+byId("reset").onclick = () => { draw.value = draw.defaultValue; updateExample(); };
+window.addEventListener("hashchange", render);
+window.addEventListener("pageshow", () => { render(); updateExample(); });
 render();
+updateExample();
