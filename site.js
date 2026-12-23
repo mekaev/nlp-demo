@@ -80,27 +80,39 @@ document.addEventListener("keydown", event => {
   event.preventDefault();
 });
 
-for (const meter of document.querySelectorAll(".meter")) {
-  for (let n = 0; n < 9; n++) {
-    const cell = document.createElement("i");
-    if (n < Number(meter.dataset.score)) cell.className = "hit";
-    meter.append(cell);
+const examples = {
+  lab: {
+    title: "Изменить параметр",
+    body: "В уроке о внимании студент меняет оценки и видит, как перераспределяются веса. Можно проверить прогноз и вернуться к формуле.",
+    path: "attention.html#interactive", link: "Открыть эксперимент", image: "student",
+    alt: "Управление весами и результат в уроке о внимании"
+  },
+  diagram: {
+    title: "Проследить ход вычислений",
+    body: "В уроке про LoRA видно, какие данные получает каждый слой и как складываются результаты двух ветвей. Рядом есть анимация с пояснениями.",
+    path: "lora.html#diagram", link: "Открыть схему", image: "lora",
+    alt: "Схема из урока LoRA с двумя ветвями вычисления"
+  },
+  task: {
+    title: "Решить задачу самостоятельно",
+    body: "В уроке о сглаживании студент получает новые исходные данные. Он вводит ответ, проверяет его и при необходимости открывает подсказку или решение.",
+    path: "add-k.html#practice", link: "Открыть задание", image: "solved",
+    alt: "Проверка численного ответа в уроке о сглаживании"
   }
+};
+const switches = document.querySelectorAll("[data-example]");
+function chooseExample(button) {
+  const item = examples[button.dataset.example];
+  for (const control of switches) control.setAttribute("aria-pressed", control === button);
+  byId("example-title").textContent = item.title;
+  byId("example-body").textContent = item.body;
+  byId("example-link").textContent = item.link;
+  byId("example-link").href = "lessons/" + item.path;
+  document.querySelector(".example-view").href = byId("example-link").href;
+  byId("example-image").src = "assets/" + item.image + ".jpg";
+  byId("example-image").alt = item.alt;
 }
-
-const draw = byId("draw");
-function updateExample() {
-  const u = Number(draw.value);
-  const first = u < .40 / .65;
-  byId("word").textContent = first ? "диване" : "ковре";
-  byId("word").style.color = first ? "var(--blue)" : "var(--teal)";
-  byId("value").textContent = u.toFixed(2).replace(".", ",");
-  document.querySelector(".scale i").style.left = (100 * u) + "%";
-  draw.setAttribute("aria-valuetext", byId("value").textContent + ", " + byId("word").textContent);
-}
-draw.oninput = updateExample;
-byId("reset").onclick = () => { draw.value = draw.defaultValue; updateExample(); };
+for (const control of switches) control.onclick = () => chooseExample(control);
 window.addEventListener("hashchange", render);
-window.addEventListener("pageshow", () => { render(); updateExample(); });
+window.addEventListener("pageshow", render);
 render();
-updateExample();
