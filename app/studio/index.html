@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Конструктор уроков · NLP в движении</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/typography.css">
+  <script defer src="/typography.js"></script>
+  <script defer src="/choices.js"></script>
+  <script defer src="/app.js"></script>
+  <script defer src="/explore.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#builder">
+      <svg width="28" height="28" viewBox="0 0 35 32" fill="none" aria-hidden="true">
+        <path d="M4 16C19 16 13 5 28 5" stroke="#516af0" stroke-width="4"/><path d="M4 16C19 16 13 27 28 27" stroke="#ff9662" stroke-width="4"/><path d="M4 16H31" stroke="#039582" stroke-width="4"/>
+        <circle cx="4" cy="16" r="4" fill="#223454"/><circle cx="28" cy="5" r="4" fill="#516af0"/><circle cx="28" cy="27" r="4" fill="#ff9662"/><circle cx="31" cy="16" r="4" fill="#039582"/>
+      </svg>NLP в движении
+    </a>
+    <nav aria-label="Разделы">
+      <a href="#builder" aria-current="page">Конструктор</a>
+      <a href="#roadmap">Карта тем</a>
+      <a href="#library">Библиотека</a>
+    </nav>
+    <details data-type-settings></details>
+  </div>
+</header>
+<main class="wrap">
+<div id="builder">
+<form id="lesson-form" autocomplete="off">
+  <svg class="book-mark" aria-hidden="true" viewBox="0 0 220 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="3">
+      <path d="M110 67C110 21 73 38 63 17" stroke="#516af0"/>
+      <path d="M110 67V10" stroke="#039582"/>
+      <path d="M110 67C110 22 161 46 171 19" stroke="#ff9662"/>
+    </g>
+    <circle cx="63" cy="17" r="5" fill="#516af0"/>
+    <circle cx="110" cy="10" r="5" fill="#039582"/>
+    <circle cx="171" cy="19" r="5" fill="#ff9662"/>
+    <g stroke="#223454" stroke-width="2.1">
+      <path d="M110 79Q78 52 24 56L10 88Q67 82 110 99Q153 82 210 88L196 56Q142 52 110 79Z" fill="#516af0"/>
+      <path d="M110 70Q78 47 29 49L16 82Q69 78 110 95Q151 78 204 82L191 49Q142 47 110 70Z" fill="#e1e7ff"/>
+      <path d="M110 65Q83 42 39 40L23 75Q67 72 110 94Q153 72 197 75L181 40Q137 42 110 65Z" fill="#fff"/>
+      <path d="M110 65V94"/>
+    </g>
+    <path d="M46 51Q76 53 99 68M42 59Q71 60 92 72M123 67Q145 54 174 51M123 76Q142 64 162 62" stroke="#a9b6d2" stroke-width="2"/>
+  </svg>
+  <h1>Что изучим?</h1>
+  <fieldset id="fields" disabled>
+    <input id="topic" type="text" aria-label="Тема урока" maxlength="160" placeholder="Например, как работает BPE" required>
+    <a class="link" id="map-link" href="#roadmap">Выбрать на карте</a>
+    <details id="brief">
+      <summary>Добавить пожелания</summary>
+      <textarea id="notes" aria-label="Пожелания к уроку" rows="2" maxlength="3000" placeholder="Для кого урок, что разобрать подробнее"></textarea>
+    </details>
+    <button id="own-topic" class="link" type="button" hidden>Своя тема</button>
+    <fieldset id="depth">
+      <legend>Глубина</legend>
+      <div class="levels" id="levels"></div>
+    </fieldset>
+    <details class="settings" id="generation">
+      <summary>Модель<span id="model-brief"></span></summary>
+      <div class="row">
+        <div>
+          <label for="provider">Подключение</label>
+          <select id="provider">
+            <option value="ollama">Ollama · локально</option>
+            <option value="codex">Codex CLI</option>
+            <option value="openai">OpenAI API</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="demo">Демо · без модели</option>
+          </select>
+        </div>
+        <div id="models">
+          <div class="label-line"><label for="model">Модель</label>
+            <button type="button" class="link" id="refresh-models">Обновить</button>
+          </div>
+          <select id="model" required></select>
+          <input id="remote" maxlength="120" type="text" aria-label="Свой идентификатор модели" placeholder="Идентификатор модели" spellcheck="false" hidden>
+        </div>
+      </div>
+      <div id="reasoning">
+        <label for="effort">Уровень рассуждения</label>
+        <select id="effort"></select>
+      </div>
+      <p class="hint" id="model-state" role="status"></p>
+    </details>
+    <details class="settings" id="materials">
+      <summary>Состав урока
+        <span id="counts"></span>
+      </summary>
+      <div class="groups">
+        <fieldset>
+          <legend>Содержание</legend>
+          <label><input id="examples" type="checkbox" checked>Примеры</label>
+          <label><input id="practice" type="checkbox" checked>Практика</label>
+          <label><input id="quiz" type="checkbox" checked>Тест</label>
+          <label><input id="summary" type="checkbox" checked>Краткий итог</label>
+        </fieldset>
+        <fieldset>
+          <legend>Наглядность</legend>
+          <label><input id="diagram" type="checkbox" checked>Диаграмма</label>
+          <label><input id="gif" type="checkbox" checked>Анимация</label>
+          <label><input id="interactive" type="checkbox" checked>Эксперимент</label>
+          <div id="image-option">
+            <label><input id="image" type="checkbox">Инфографика</label>
+            <div id="image-source" hidden>
+              <label for="image_provider" hidden>Сервис для инфографики</label>
+              <select id="image_provider">
+                <option value="codex">Codex</option>
+                <option value="openai">GPT Image</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </details>
+    <div id="credentials" hidden>
+      <div id="openrouter-box" hidden><label for="openrouter">API-ключ OpenRouter</label>
+        <input id="openrouter" type="password" maxlength="512" autocomplete="off" placeholder="Ключ для текста"></div>
+      <div id="openai-box" hidden><label for="openai">API-ключ OpenAI</label>
+        <input id="openai" type="password" maxlength="512" autocomplete="off" placeholder="Ключ OpenAI"></div>
+    </div>
+  </fieldset>
+  <div class="actions">
+    <p id="charge" hidden></p>
+    <p role="alert" id="problem" hidden></p>
+    <div class="action-row">
+      <button id="submit" class="primary" disabled type="submit"><span id="action">Создать урок</span></button>
+      <div id="ready" hidden>
+        <a id="open" class="primary" target="_blank" rel="noopener">Открыть урок</a>
+        <button type="button" class="link" id="again">Собрать ещё раз</button>
+      </div>
+    </div>
+    <div id="message" role="status" aria-atomic="true"></div>
+  </div>
+</form>
+</div>
+<section id="map" class="view" hidden>
+  <h1>Карта тем</h1>
+  <div class="filters">
+    <div id="tracks" class="segments" role="group" aria-label="Направление">
+      <button type="button" data-track="classic" aria-pressed="false">Классический NLP</button>
+      <button type="button" data-track="advanced" aria-pressed="true">Современные LLM</button>
+    </div>
+    <input type="search" id="find-topic" maxlength="160" placeholder="Поиск по всей карте" aria-label="Поиск по всей карте">
+  </div>
+  <div class="route">
+    <div id="units"></div>
+    <aside class="picker">
+      <div class="label-line"><h2>Параметры урока</h2>
+        <button class="link" type="button" id="pick-provider">Изменить</button>
+      </div>
+      <p id="route-provider"></p>
+      <p id="route-blocks" class="hint"></p>
+      <p id="route-features" class="hint"></p>
+      <p id="route-cost" class="hint"></p>
+      <details id="suggestions">
+      <summary>Подобрать новые темы</summary>
+      <label for="direction">Направление</label>
+      <textarea id="direction" rows="3" maxlength="160" placeholder="Например, поиск по документам на русском"></textarea>
+      <button type="button" class="outline" id="suggest-map">Предложить 5 тем</button>
+      <p id="topic-info" class="hint" role="status"></p>
+      <div id="ideas"></div>
+      </details>
+    </aside>
+  </div>
+</section>
+<section id="shelf" class="view" hidden>
+  <div class="page-head"><h1>Библиотека</h1>
+    <div class="report-actions"><a class="link" href="/reports">Отчёты о сборках</a>
+      <button class="link" id="refresh-library" type="button">Обновить</button></div>
+  </div>
+  <div class="filters">
+    <div id="collection" class="segments" role="group" aria-label="Какие уроки показать">
+      <button type="button" data-scope="all" aria-pressed="true">Все</button>
+      <button type="button" data-scope="saved" aria-pressed="false">Созданные</button>
+      <button type="button" data-scope="examples" aria-pressed="false">Примеры</button>
+    </div>
+    <input type="search" id="find-lesson" placeholder="Найти урок или модель" aria-label="Найти урок или модель">
+  </div>
+  <div id="books" aria-live="polite"></div>
+</section>
+</main>
+<noscript>Для настройки урока включи JavaScript. Можно открыть <a href="/attention">главу про внимание</a>.</noscript>
+</body>
+</html>

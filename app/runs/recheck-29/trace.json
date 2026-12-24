@@ -1,0 +1,100 @@
+[
+  {
+    "before": {
+      "wrong_fields": {
+        "1": [
+          "count",
+          "chance"
+        ],
+        "3": [
+          "count",
+          "chance",
+          "token"
+        ]
+      },
+      "duplicate_options": [],
+      "correct_fields": 4,
+      "solved_cases": 1
+    },
+    "decision": {
+      "action": "calculate",
+      "cases": [
+        1,
+        3
+      ],
+      "focus": "Практика 1: count и chance неверны. Практика 3: count, chance и token неверны. Квиз 2: correct_option_text «Один» не совпадает с reasoning (вывод — два токена), reason содержит хаотичные рассуждения. В тексте nucleus и объяснении практики 2 присутствует китайское слово «等于» вместо «равно»."
+    },
+    "review_call": {
+      "model": "fabricaai/swift-qwen4-gsq:iq3_xxs-bf16",
+      "created_at": "2026-12-16T21:33:04.842002Z",
+      "options": {
+        "seed": 29,
+        "temperature": 0,
+        "num_ctx": 8192,
+        "num_predict": 3000
+      },
+      "input_tokens": 2826,
+      "output_tokens": 104,
+      "seconds": 36.28,
+      "load_seconds": 0.01
+    },
+    "calculator": {
+      "1": {
+        "count": 2,
+        "chance": 71.9,
+        "token": "диване",
+        "before_pct": [
+          58.1818,
+          22.7273,
+          14.5455,
+          3.6364,
+          0.9091
+        ],
+        "mass_pct": 80.9091,
+        "after_pct": [
+          71.9101,
+          28.0899
+        ]
+      },
+      "3": {
+        "count": 4,
+        "chance": 33.4,
+        "token": "кресле",
+        "before_pct": [
+          29.8398,
+          23.5904,
+          21.0999,
+          14.9199,
+          10.55
+        ],
+        "mass_pct": 89.45,
+        "after_pct": [
+          33.3592,
+          26.3727,
+          23.5885,
+          16.6796
+        ]
+      }
+    },
+    "edit_call": {
+      "model": "fabricaai/swift-qwen4-gsq:iq3_xxs-bf16",
+      "created_at": "2026-12-16T21:34:06.530243Z",
+      "options": {
+        "seed": 29,
+        "temperature": 0.1,
+        "num_ctx": 8192,
+        "num_predict": 3000
+      },
+      "input_tokens": 3575,
+      "output_tokens": 2010,
+      "seconds": 61.67,
+      "load_seconds": 0.0
+    },
+    "after": {
+      "wrong_fields": {},
+      "duplicate_options": [],
+      "correct_fields": 9,
+      "solved_cases": 3
+    }
+  }
+]

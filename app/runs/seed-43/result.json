@@ -1,0 +1,31 @@
+{
+  "seed": 43,
+  "baseline": {
+    "wrong_fields": {
+      "1": [
+        "count",
+        "chance",
+        "token"
+      ],
+      "3": [
+        "count",
+        "chance",
+        "token"
+      ]
+    },
+    "duplicate_options": [],
+    "correct_fields": 3,
+    "solved_cases": 1
+  },
+  "agent": {
+    "wrong_fields": {},
+    "duplicate_options": [],
+    "correct_fields": 9,
+    "solved_cases": 3
+  },
+  "calls": 3,
+  "baseline_seconds": 80.39,
+  "agent_seconds": 267.6,
+  "baseline_tokens": 2742,
+  "agent_tokens": 10438
+}

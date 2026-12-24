@@ -1,0 +1,860 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1"><title>Как ИИ-агент пользуется инструментами</title>
+    <style>*{box-sizing:border-box}
+:root{font:calc(18px * var(--type-scale,1))/1.6 var(--ui);color:var(--ink)}
+main>[id],main :is(button,input,summary,a){scroll-margin-top:88px}
+body{margin:0;background:var(--paper);overflow-wrap:anywhere}
+a,summary{color:var(--blue);text-underline-offset:4px}
+a:hover{text-decoration:underline}
+header{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;z-index:5;top:0}
+.reader-head,.reader-layout{width:min(1140px,92vw);margin:auto}
+.reader-head,.modes,.toolbar,.transport{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.reader-head{height:64px;font:500 15px/1.3 var(--ui)}
+.reader-head a{text-decoration:none}
+.reader-head .brand{white-space:nowrap}
+.running-title{color:var(--secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reading-progress{position:absolute;height:2px;bottom:-1px;width:100%;background:var(--blue);transform-origin:left;transform:scaleX(0)}
+.reader-layout{display:grid;grid-template-columns:264px minmax(0,800px);gap:clamp(32px,4vw,64px);align-items:start;padding:48px 0}
+.contents{position:sticky;top:92px;margin:0;max-height:calc(100dvh - 116px);overflow:auto;font:500 calc(15px * var(--type-scale))/1.4 var(--ui);scrollbar-width:thin}
+.contents summary,small{font:500 .78rem/1.45 var(--ui);color:var(--muted)}
+.contents summary{margin-bottom:16px;list-style:none;padding-left:16px}
+.contents summary::-webkit-details-marker{display:none}
+.contents nav{display:grid;gap:2px}
+.contents nav a{padding:6px 12px;display:grid;grid-template-columns:1.75em 1fr;gap:4px;text-decoration:none;color:var(--secondary);border-left:3px solid transparent}
+.contents nav a span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.9em;padding-top:2px}
+.contents nav a:hover{background:var(--raised)}
+.contents nav a[aria-current]{color:var(--blue);border-color:currentColor;font-weight:500}
+.contents nav a[aria-current] span{color:inherit}
+.chapter{min-width:0}
+main>*:not(.wide),footer{max-width:680px;margin:40px auto}
+main>.intro:first-child{margin-top:0;margin-bottom:48px}
+/* Earlier saved chapters keep their original markup. Leave standalone labels visible. */
+.intro>small,.explore>small,.concept>small:has(+h2,+.mathnote){display:none}
+main>.part{border-top:1px solid var(--line);padding-top:32px}
+.wide{width:100%;margin:40px auto}
+h1,h2{font:var(--title-weight) clamp(2.1rem,3.65vw,2.85rem)/1.13 var(--reading);letter-spacing:-.02em;margin:0 0 .4em;color:var(--ink);text-wrap:balance}
+h2{font-size:clamp(1.7rem,3vw,2.1rem);line-height:1.16;margin-top:0;margin-bottom:.6em}
+h3{font:600 1.12rem/1.35 var(--ui);margin:24px 0 12px}
+p{margin:.96em 0}
+.intro p{font:1.17rem/1.54 var(--reading);color:var(--secondary)}
+section>p,.concept p,.mathnote p,.terms,.task details p,.reply p,#summary p{font:1.1rem/1.68 var(--reading);white-space:pre-line}
+:root[data-font=sans] section>p,:root[data-font=sans] .terms{font-size:1.02rem}
+figure img,canvas{display:block;width:100%;height:auto;border-radius:14px}
+#image figcaption,#image p{max-width:680px;margin:16px auto}
+#image p{font:1rem/1.55 var(--reading);color:var(--secondary)}
+.motion{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper)}
+.motion figcaption{padding:24px 24px 8px}
+.motion canvas{width:96%;margin:8px 2%}
+.motion .explain{margin:0;font:1rem/1.48 var(--reading);background:var(--raised);padding:17px 24px;min-height:5em}
+.motion .transport{padding:14px 22px}
+.transport #seek{width:auto;flex:1;min-width:36px;accent-color:var(--blue);cursor:pointer}
+.transport button{font:500 .87rem/1.2 var(--ui);min-width:7.8em;padding:10px 8px}
+.transport #replay{min-width:36px;font-size:1.3rem;background:none;color:var(--blue);border:none;padding:5px}
+.motion details{margin:0 22px 18px;font-size:.91rem}
+#legacy-play{margin:12px}
+@media(max-width:960px){
+ .reader-head,.reader-layout{max-width:760px}
+ .reader-layout{display:block;padding:18px 0}
+ .running-title{display:none}
+ .contents{position:static;overflow:visible}
+ .contents summary{margin:0;padding:10px 4px;color:var(--blue);font:500 14px/1.35 var(--ui)}
+ .contents summary::after{content:"";display:inline-block;width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:0 0 3px 8px}
+ .contents[open] summary::after{transform:rotate(225deg);margin-bottom:0}
+ .contents nav{position:absolute;top:100%;left:0;right:0;max-height:70dvh;overflow:auto;overscroll-behavior:contain;
+    background:var(--paper);border-block:1px solid var(--line);box-shadow:0 16px 24px #151c2d12;padding:12px max(4vw,(100vw - 760px)/2)}
+}
+@media(min-width:961px){.contents summary{pointer-events:none;cursor:default}}
+@media(max-width:800px){
+ :root{font-size:calc(16px * var(--type-scale))}
+ .reader-head{height:56px;gap:4px;font-size:14px}
+ .motion .transport{padding:12px;gap:8px}
+ .motion .explain{padding:14px;min-height:6.4em}
+ .motion figcaption{padding:18px 14px 6px}
+ .motion details{margin:0 14px 15px}
+ .motion canvas{width:100%;margin:8px 0}
+}
+@media(max-width:550px){.running-title{display:none}main>.part{padding-top:22px}main>.intro:first-child{margin-bottom:32px}}
+aside{font-size:.96rem;padding:2px 0 2px 18px;border-left:3px solid var(--blue)}
+aside b{color:var(--blue);margin-right:.45em}
+figcaption{font-size:1.16rem;line-height:1.35;font-weight:600}
+.explore{background:var(--raised);padding:28px 32px;border-radius:10px}
+.explore h2{margin-top:0;font-size:1.7rem;line-height:1.22;text-wrap:pretty}
+button{font:inherit;font-size:.92rem;font-weight:600;cursor:pointer}
+button{color:var(--paper);background:var(--blue);border:1px solid var(--blue);padding:9px 16px;border-radius:8px}
+button:hover{filter:brightness(.92)}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.explore p{font:inherit}
+.branches{display:grid;grid-template-columns:24% 12% minmax(0,1fr);align-items:center}
+.modes{display:grid;grid-template-columns:1fr;grid-auto-rows:1fr;gap:12px}
+.modes button{min-height:52px;line-height:1.35;overflow-wrap:anywhere}
+.paths{width:100%;height:100%;max-height:180px;stroke:#c5d3e8;stroke-width:3}
+.paths .active{stroke:var(--blue);stroke-width:4;stroke-dasharray:240;animation:draw .7s ease-out}
+@keyframes draw{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.paths .active{animation:none}}
+.modes button[aria-pressed=false]{background:var(--paper);color:var(--blue)}
+.panel{padding:1px 0 16px 18px;border-left:2px solid var(--blue)}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;font-size:.96rem}
+form,.task{margin:20px 0;padding:16px 0 24px;border-bottom:1px solid var(--line)}
+fieldset{padding:0 0 10px;border:none;min-width:0;margin:0}
+legend{font-weight:600;margin-bottom:12px}
+label{display:block;cursor:pointer;line-height:1.4}
+#quiz label{padding:10px 12px 10px 42px;border-radius:6px;margin-bottom:2px}
+#quiz label:hover{background:var(--raised)}
+#quiz label:has(:checked){background:var(--tint)}
+label input[type=radio]{float:left;margin:3px 0 0 -30px}
+input{width:18px;height:18px;flex:none;accent-color:var(--blue)}
+.reply{margin-top:14px;padding:15px;background:#fff2e4;color:#893b11;border-radius:12px}.reply p{margin:6px 0}
+[data-answer=true] .reply{background:#e2f5ef;color:#07584a}
+footer{padding:26px 0;border-top:1px solid var(--line);font-size:.9rem;color:var(--secondary)}
+.review{font:400 .94rem/1.6 var(--ui);color:var(--secondary);overflow-wrap:anywhere}
+.review ul{padding-left:1.3em}
+.review p,.review li{margin-top:.7em}
+@media(max-width:800px){.branches{display:block}.paths{display:none}.modes{display:flex;justify-content:flex-start;gap:10px;margin-bottom:16px}.modes button{min-height:42px}
+.explore{padding:16px}}
+@media(max-width:520px){main>*:not(.wide),.wide{margin:30px auto}.toolbar{gap:10px}figure img{border-radius:8px}}
+@media print{button,nav,.toolbar{display:none}figure,.task,form{break-inside:avoid}}
+.terms{margin:22px 0;padding-left:22px;border-left:3px solid var(--blue)}
+.terms dt{color:var(--blue);font-weight:600;margin-top:19px}
+.terms dd{margin:4px 0 0;font-size:1rem}
+
+.equation{margin:16px auto;text-align:center;padding:8px;font-size:1.13rem;line-height:1.4;overflow:auto;color:var(--math)}
+.mathnote .equation:first-of-type{background:var(--tint);border-radius:6px;padding-block:14px}
+.equation .katex-display{margin:0}.equation .katex{white-space:nowrap;display:inline-block}
+.mathnote{margin:8px 0}.mathnote h3{margin-top:0}.mathnote p{margin:10px 0}
+.mathnote p:first-child{font-weight:600}.math-error{white-space:pre-wrap;color:#923b18}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:5px 0}
+.katex{font-size:1.1em}
+.lab label,.readings,.scale{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lab label{padding:0;border:none;font-weight:600;margin:20px 0 0}
+.lab output{white-space:nowrap;color:var(--blue)}
+.lab input[type=range]{width:100%;margin:16px 0 0;cursor:ew-resize}
+.scale{font-size:.86rem;color:var(--secondary)}.presets{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 30px}
+.presets button{background:var(--paper);color:var(--blue)}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+.readings{color:var(--blue);font-variant-numeric:tabular-nums}
+.readings div:last-child{color:var(--teal);text-align:right}
+#mix{margin-top:12px;border-radius:8px;overflow:hidden;height:32px;background:#087865}
+#mix>div{height:100%;background:#3457cd;width:75%;border-right:3px solid var(--paper)}
+#result{text-align:center;font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums;margin:18px 0 0}
+#why{text-align:center;font-size:1rem;margin:5px 0 10px}
+@media(max-width:600px){
+ .equation{font-size:.98rem;padding:10px 6px}
+ .readings{font-size:.91rem}#result{font-size:1.22rem}
+ .presets{gap:7px}.presets button{font-size:.85rem;padding:8px}
+ .terms{padding-left:12px}
+}
+
+:root{--math:#1a3672;--teal:#086756;--violet:#68439c}
+:root[data-theme=dark]{--math:#e1e9ff;--teal:#74ddc6;--violet:#d9b8ff}
+[data-theme=dark] .reply,[data-theme=dark] .math-error{background:#402c21;color:#ffccae}
+[data-theme=dark] [data-answer=true] .reply{background:#163930;color:#9be2cf}
+[data-theme=dark] :is(#film,#legacy-film){filter:invert(1) hue-rotate(180deg)}
+[data-theme=dark] .paths{stroke:var(--line)}
+[data-theme=dark] :is(#mix,.lab input){color-scheme:dark}
+[data-theme=dark] #mix{background:#209881}
+[data-theme=dark] #mix>div{background:#6984ee}
+.contents nav a.shortcut{display:block;color:var(--muted);font-size:.92em;font-weight:400;padding:4px 8px 4px 44px}
+.contents nav a.shortcut[aria-current]{color:var(--blue);font-weight:500}
+.contents nav a:focus-visible{outline-offset:-3px}
+:root[data-font=mono] :is(section>p,.concept p,.intro p,.terms,.terms dd,.reply p,.task details p,.motion .explain){font-size:.94rem;line-height:1.75}
+:root[data-font=mono] h1{font-size:clamp(1.7rem,3.8vw,2.4rem)}
+:root[data-font=mono] h2{font-size:1.42rem}
+:root[data-font=sans] h1{font-size:clamp(1.96rem,3.9vw,2.96rem)}
+:root[data-font=sans] h2{font-size:1.64rem}
+#diagram{position:relative;padding:24px 0;border-block:1px solid var(--line)}
+#diagram figcaption{text-align:center;margin:0 auto 24px;max-width:90%}
+#diagram svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--secondary);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#diagram ol{display:grid;list-style:none;padding:0;gap:32px 16px;margin:0 auto;max-width:680px}
+#diagram li{display:grid;align-content:center;justify-items:center;gap:4px;text-align:center;line-height:1.4;padding:12px 16px;border-radius:12px;background:var(--raised);min-width:0}
+#diagram li b{font-size:.86rem;font-weight:500;color:var(--secondary)}
+#diagram li em{font-size:1.08rem;font-weight:600;font-style:normal}
+#diagram li span{color:var(--secondary);font-size:.88rem}
+#diagram li:nth-child(2){background:var(--tint)}
+#diagram li:nth-child(2) :is(b,em){color:var(--blue)}
+#diagram svg .to-1{stroke:var(--blue)}
+#diagram li:nth-child(3){background:color-mix(in srgb,var(--violet) 9%,var(--paper))}
+#diagram li:nth-child(3) :is(b,em){color:var(--violet)}
+#diagram svg .to-2{stroke:var(--violet)}
+#diagram li:last-child{background:color-mix(in srgb,var(--teal) 9%,var(--paper))}
+#diagram li:last-child :is(b,em){color:var(--teal)}
+#diagram svg path:last-child,#diagram[data-flow=parallel] svg .to-3{stroke:var(--teal)}
+#diagram[data-flow=parallel] ol{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:44px}
+#diagram[data-flow=parallel] li:is(:first-child,:last-child){grid-column:1/-1;width:min(78%,400px);justify-self:center}
+#diagram:not([data-flow=parallel]) li{grid-template-columns:2fr 3fr;gap:4px 20px;text-align:left;justify-items:start;padding:12px 20px}
+#diagram:not([data-flow=parallel]) li span{grid-row:1/3;grid-column:2;align-self:center}
+#diagram:not([data-flow=parallel]) li em{grid-column:1}
+@media(max-width:600px){
+  #diagram li,#diagram:not([data-flow=parallel]) li{display:flex;flex-direction:column;text-align:center;gap:4px;padding:12px 8px}
+  #diagram ol{column-gap:8px}
+  #diagram li em{font-size:.99rem}
+  #diagram li span{font-size:.86rem}
+  .contents nav a.shortcut{padding-block:8px}
+  .modes{flex-direction:column;align-items:stretch}
+  .modes button{padding:8px}
+}
+@media(max-width:360px){
+  .reader-head,.contents summary{font-size:13px}
+  .reading-tools{gap:0}
+  .reader-head .reading-tools>*{width:36px}
+  .reader-head [data-type-settings] summary{width:36px}
+}
+
+/* Prediction and self-check in newly generated lessons. */
+.investigation .factor,.investigation .settings,.investigation .guesses,.answer-row{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap
+}
+.investigation .factor{gap:20px;margin-block:22px 18px}
+.investigation button,.answer .start-over{background:var(--paper);color:var(--secondary);border-color:var(--line)}
+.investigation button:hover{border-color:var(--blue);color:var(--blue)}
+.investigation button[aria-pressed=true]{color:var(--paper);background:var(--blue)}
+.investigation .skip,.answer .start-over,#retry{background:transparent;border:none;text-decoration:underline;text-underline-offset:4px;padding-inline:0;color:var(--secondary);font-size:.88rem;font-weight:500}
+.answer:not(:has(input:not(:placeholder-shown),.reply:not([hidden]))) .start-over{display:none}
+.observations{display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:16px}
+.forecast,.verdict{order:-1}
+.forecast:not([hidden]){display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.forecast p{width:100%}
+.measures{margin-block:12px 0}
+.observations p{margin:12px 0 0}
+.observations p:first-child{margin-top:0}
+.observations .try-other{color:var(--secondary);font-size:.92rem;margin:14px 0}
+.measure{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:5px 16px;margin-bottom:16px}
+.measure b{font-variant-numeric:tabular-nums;color:var(--blue)}
+.track{position:relative;background:var(--line);border-radius:6px;grid-column:1/-1;height:10px}
+.track i{position:absolute;height:100%;border-radius:6px;background:var(--blue)}
+.measure-note{font-size:.85rem;color:var(--secondary);margin-bottom:10px}
+.measure+.measure :is(i,b){--blue:var(--teal)}
+.measure+.measure+.measure :is(i,b){--blue:var(--violet)}
+.track em{position:absolute;top:-3px;height:16px;border-left:2px solid var(--ink)}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .3s ease,left .3s ease}}
+.observations .forecast p{margin:0 0 4px}
+.verdict:not(:empty){font-weight:600;margin-top:16px;color:var(--blue)}
+.trial{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.answer{border:0;margin:16px 0;padding:0}
+.task>strong{font-weight:500;line-height:1.55}
+.answer label{font-size:.89rem;color:var(--secondary);border:0;padding:0;margin:0 0 6px}
+.answer input{width:230px;height:44px;background:var(--paper);color:var(--ink);font:inherit;border:1px solid var(--muted);border-radius:8px;padding:8px 12px}
+.answer input::placeholder{color:var(--muted)}
+.answer .start-over{margin-left:8px}
+.answer .reply strong{font-weight:500}
+.task .revisit{font-size:.9rem}
+.task summary,.motion summary{font-weight:500}
+.task details{margin-top:9px}
+
+:root {
+  --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --paper:#fff;
+  --mono:Menlo,Consolas,"Liberation Mono",monospace;
+  --book:Georgia,"Times New Roman",serif;
+  --reading:var(--book);
+  --title-weight:400;
+  --type-scale:1;
+  --ink:#1e2631;
+  --secondary:#475364;
+  --muted:#646d7a;
+  --line:#dfe2e6;
+  --blue:#284cc4;
+  --tint:#eef2fc;
+  --raised:#f3f4f6;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+:root[data-font=sans]{--reading:var(--ui);--title-weight:500}
+[data-type-settings]{position:relative;margin:0;font:15px/1.35 var(--ui);color:var(--ink);z-index:15}
+[data-type-settings] summary{font:500 20px/36px var(--book);color:inherit;list-style:none;text-align:center;cursor:pointer;background:transparent;border:0;border-radius:8px;width:44px}
+[data-type-settings] summary::-webkit-details-marker{display:none}
+[data-type-settings][open] summary,[data-type-settings] summary:hover{color:var(--blue);background:var(--tint)}
+.type-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(304px,90vw);border:1px solid var(--line);background:var(--paper);box-shadow:0 8px 24px #0000000f;border-radius:16px;padding:16px;text-align:left}
+.type-panel>div{display:flex;gap:8px;align-items:center;margin-top:12px}
+.type-panel button{cursor:pointer;flex:1;background:var(--raised);color:var(--ink);font:500 15px/1.3 var(--ui);padding:10px 4px;border:1px solid transparent;border-radius:8px}
+.type-panel button:hover{border-color:var(--muted)}
+.type-panel button[data-font=serif]{font:17px/1.15 var(--book)}
+.type-panel [aria-pressed=true]{background:var(--tint);color:var(--blue);border-color:var(--blue)}
+.type-panel output{min-width:40%;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+.type-panel button:disabled{opacity:.45}
+
+:root[data-font=mono]{--reading:var(--mono);--title-weight:500}
+.type-panel button[data-font=mono]{font:15px/1.3 var(--mono)}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --paper:#191b20;
+  --ink:#f1f0eb;
+  --secondary:#ccd0d8;
+  --muted:#aeb6c4;
+  --line:#393f4a;
+  --blue:#a7bcff;
+  --tint:#252f49;
+  --raised:#23262e;
+}
+.reading-tools{display:flex;align-items:center;gap:4px}
+#theme{width:40px;height:40px;display:grid;place-items:center;padding:0;border:none;background:transparent;color:var(--ink);border-radius:8px;cursor:pointer}
+#theme:hover{background:var(--tint);color:var(--blue)}
+</style></head><body id="start">
+    <header><div class="reader-head"><a class="brand" href="/#library">← Библиотека</a>
+      <a class="running-title" href="#start">Как ИИ-агент пользуется инструментами</a>
+      <div class="reading-tools"><button id="theme" type="button" aria-label="Тёмная тема"></button>
+        <details data-type-settings></details></div></div><div class="reading-progress"></div></header>
+    <div class="reader-layout">
+      <details class="contents" open><summary>Содержание</summary><nav aria-label="Содержание"></nav></details>
+      <div class="chapter"><main><div class="intro"><h1>Как ИИ-агент пользуется инструментами</h1><p>Ты попросил найти учебник в библиотеке. Откуда помощник знает, на какой полке он стоит сегодня? Проследим путь от вопроса до ответа.</p></div><section class="part"><h2>Зачем нужен каталог</h2><p>Ты просишь найти учебник &quot;Введение в NLP&quot; и хочешь узнать, где взять его сегодня. Языковая модель может узнать название книги по твоему вопросу. Место конкретного экземпляра со временем меняется, поэтому для ответа о полке нужны сведения из библиотечного каталога.</p><p>Программа даёт модели доступ к функции поиска в каталоге. В этой задаче функция поиска и есть инструмент. Модель предлагает поиск по названию и передаёт программе &quot;Введение в NLP&quot;. На этом шаге у агента есть название и план действия, а номер полки пока неизвестен.</p><p>Состоянием агента называют данные, которые программа хранит между шагами. В начале в нём может быть твой вопрос, из которого модель выделяет название учебника. Когда поиск завершится, к вопросу добавятся сведения о вызове и найденные записи. Эти данные понадобятся для следующего решения.</p><aside><b>Пример</b> Пока есть только название, помощник может сказать: &quot;Проверю, где стоит «Введение в NLP»&quot;.</aside></section><section class="concept" id="terms"><small>Основные понятия</small><dl class="terms"><dt>ИИ-агент</dt><dd>Система, в которой модель выбирает следующее действие, а программа исполняет разрешённые вызовы и передаёт результат модели.</dd><dt>Инструмент (tool)</dt><dd>Функция, которую программа может вызвать по предложению модели. В нашем примере она ищет книгу в каталоге.</dd></dl></section><figure id="diagram" data-flow="sequence" class="wide"><figcaption>Один поиск в каталоге</figcaption><ol><li><b>Состояние</b><em>Введение в NLP</em><span>Есть название учебника. Место книги пока неизвестно.</span></li><li><b>Решение модели</b><em>Поиск по названию</em><span>Модель предлагает найти книгу по названию и передаёт его программе.</span></li><li><b>Вызов каталога</b><em>Одна доступная книга</em><span>Программа проверяет запрос и вызывает поиск. Каталог находит один экземпляр.</span></li><li><b>Результат</b><em>Зал 2, полка Б7</em><span>В состояние добавлен адрес – зал 2, полка Б7. Теперь модель может ответить.</span></li></ol></figure><section class="part"><h2>Проверка и вызов</h2><p>Модель предлагает действие в виде названия функции и аргументов. Аргументы – это данные для вызова, в нашем случае название &quot;Введение в NLP&quot;. Программа проверяет, разрешена ли предложенная функция и подходит ли аргумент для поиска по названию. После проверки она сама обращается к каталогу.</p><p>Каталог находит один доступный экземпляр и возвращает его адрес – зал 2, полка Б7. Программа сохраняет результат поиска и передаёт модели твой вопрос вместе с найденной записью. Модель может сразу назвать зал и полку. Для другого издания адрес может отличаться.</p><p>При проверке аргументов программа смотрит, есть ли обязательное поле с названием и передана ли в нём непустая строка. Если название пропущено, программа отклоняет предложение до обращения к каталогу. Здесь она может заново использовать название, которое уже есть в твоём вопросе.</p><aside><b>Пример</b> &quot;Учебник доступен в зале 2 на полке Б7&quot;.</aside></section><section class="part"><h2>Выбор издания</h2><p>Допустим, поиск по названию &quot;Введение в NLP&quot; вернул издания 2022 и 2024 годов. Они стоят в разных залах. Чтобы отправить тебя в нужный зал, модели нужно узнать, какое издание ты ищешь. Помощник спрашивает год выпуска, а программа приостанавливает поиск до твоего ответа.</p><p>Ты уточняешь, что ищешь издание 2024 года. Если обе записи уже сохранены с годами и адресами, а сведения актуальны, агент может выбрать подходящую запись из состояния. Для этого год должен однозначно указывать на одну запись. Адрес берётся из неё без повторного вызова каталога.</p><p>Чтобы продолжить разговор после уточнения, программа передаёт модели твою новую реплику и записи, найденные на предыдущем шаге. Тогда короткий ответ &quot;2024&quot; можно связать с нужным полем записи и исходным вопросом о полке. Для этого достаточно сохранённых данных, и переобучать модель не требуется.</p><aside><b>Пример</b> &quot;Какой год выпуска тебе нужен – 2022 или 2024?&quot;</aside></section><figure id="gif" class="wide motion">
+      <figcaption>Почему для выбора издания достаточно уточнить год?</figcaption>
+      <canvas id="film" role="img" aria-label="Как год издания указывает на адрес" width="2400" height="1000" data-scene="[{&quot;nodes&quot;:[{&quot;id&quot;:&quot;book&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:55,&quot;y&quot;:22,&quot;w&quot;:540,&quot;h&quot;:60,&quot;ink&quot;:&quot;navy&quot;,&quot;label&quot;:&quot;Введение в NLP&quot;,&quot;color&quot;:[27,48,80],&quot;lines&quot;:[&quot;Введение в NLP&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;saved&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:45,&quot;y&quot;:100,&quot;w&quot;:585,&quot;h&quot;:380,&quot;ink&quot;:&quot;gray&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[92,112,133]},{&quot;id&quot;:&quot;row22&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:75,&quot;y&quot;:135,&quot;w&quot;:525,&quot;h&quot;:90,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[49,88,207]},{&quot;id&quot;:&quot;year22&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:105,&quot;y&quot;:152,&quot;w&quot;:150,&quot;h&quot;:56,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;2022&quot;,&quot;color&quot;:[49,88,207],&quot;lines&quot;:[&quot;2022&quot;],&quot;size&quot;:48,&quot;pitch&quot;:56,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;address22&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:326,&quot;y&quot;:152,&quot;w&quot;:248,&quot;h&quot;:56,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;Адрес&quot;,&quot;color&quot;:[49,88,207],&quot;lines&quot;:[&quot;Адрес&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;row24&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:75,&quot;y&quot;:265,&quot;w&quot;:525,&quot;h&quot;:90,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[0,121,102]},{&quot;id&quot;:&quot;year24&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:105,&quot;y&quot;:282,&quot;w&quot;:150,&quot;h&quot;:56,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;2024&quot;,&quot;color&quot;:[0,121,102],&quot;lines&quot;:[&quot;2024&quot;],&quot;size&quot;:48,&quot;pitch&quot;:56,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;address24&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:326,&quot;y&quot;:282,&quot;w&quot;:248,&quot;h&quot;:56,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;Адрес&quot;,&quot;color&quot;:[0,121,102],&quot;lines&quot;:[&quot;Адрес&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false}],&quot;caption&quot;:&quot;Для учебника сохранены две актуальные записи. Издания стоят в разных залах.&quot;,&quot;move&quot;:300,&quot;read&quot;:4100},{&quot;nodes&quot;:[{&quot;id&quot;:&quot;book&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:55,&quot;y&quot;:22,&quot;w&quot;:540,&quot;h&quot;:60,&quot;ink&quot;:&quot;navy&quot;,&quot;label&quot;:&quot;Введение в NLP&quot;,&quot;color&quot;:[27,48,80],&quot;lines&quot;:[&quot;Введение в NLP&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;saved&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:45,&quot;y&quot;:100,&quot;w&quot;:585,&quot;h&quot;:380,&quot;ink&quot;:&quot;gray&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[92,112,133]},{&quot;id&quot;:&quot;row22&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:75,&quot;y&quot;:135,&quot;w&quot;:525,&quot;h&quot;:90,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[49,88,207]},{&quot;id&quot;:&quot;year22&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:105,&quot;y&quot;:152,&quot;w&quot;:150,&quot;h&quot;:56,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;2022&quot;,&quot;color&quot;:[49,88,207],&quot;lines&quot;:[&quot;2022&quot;],&quot;size&quot;:48,&quot;pitch&quot;:56,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;address22&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:326,&quot;y&quot;:152,&quot;w&quot;:248,&quot;h&quot;:56,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;Адрес&quot;,&quot;color&quot;:[49,88,207],&quot;lines&quot;:[&quot;Адрес&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;row24&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:75,&quot;y&quot;:265,&quot;w&quot;:525,&quot;h&quot;:90,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[0,121,102]},{&quot;id&quot;:&quot;year24&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:105,&quot;y&quot;:282,&quot;w&quot;:150,&quot;h&quot;:56,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;2024&quot;,&quot;color&quot;:[0,121,102],&quot;lines&quot;:[&quot;2024&quot;],&quot;size&quot;:48,&quot;pitch&quot;:56,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;address24&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:326,&quot;y&quot;:282,&quot;w&quot;:248,&quot;h&quot;:56,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;Адрес&quot;,&quot;color&quot;:[0,121,102],&quot;lines&quot;:[&quot;Адрес&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;input&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:700,&quot;y&quot;:22,&quot;w&quot;:415,&quot;h&quot;:60,&quot;ink&quot;:&quot;orange&quot;,&quot;label&quot;:&quot;Твой ответ&quot;,&quot;color&quot;:[180,75,18],&quot;lines&quot;:[&quot;Твой ответ&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;query&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:808,&quot;y&quot;:105,&quot;w&quot;:200,&quot;h&quot;:66,&quot;ink&quot;:&quot;orange&quot;,&quot;label&quot;:&quot;2024&quot;,&quot;color&quot;:[180,75,18],&quot;lines&quot;:[&quot;2024&quot;],&quot;size&quot;:50,&quot;pitch&quot;:58,&quot;vertical&quot;:false}],&quot;caption&quot;:&quot;Ты уточняешь год выпуска. В запросе появляется 2024.&quot;,&quot;move&quot;:480,&quot;read&quot;:2900},{&quot;nodes&quot;:[{&quot;id&quot;:&quot;book&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:55,&quot;y&quot;:22,&quot;w&quot;:540,&quot;h&quot;:60,&quot;ink&quot;:&quot;navy&quot;,&quot;label&quot;:&quot;Введение в NLP&quot;,&quot;color&quot;:[27,48,80],&quot;lines&quot;:[&quot;Введение в NLP&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;saved&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:45,&quot;y&quot;:100,&quot;w&quot;:585,&quot;h&quot;:380,&quot;ink&quot;:&quot;gray&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[92,112,133]},{&quot;id&quot;:&quot;row22&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:75,&quot;y&quot;:135,&quot;w&quot;:525,&quot;h&quot;:90,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[49,88,207]},{&quot;id&quot;:&quot;year22&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:105,&quot;y&quot;:152,&quot;w&quot;:150,&quot;h&quot;:56,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;2022&quot;,&quot;color&quot;:[49,88,207],&quot;lines&quot;:[&quot;2022&quot;],&quot;size&quot;:48,&quot;pitch&quot;:56,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;address22&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:326,&quot;y&quot;:152,&quot;w&quot;:248,&quot;h&quot;:56,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;Адрес&quot;,&quot;color&quot;:[49,88,207],&quot;lines&quot;:[&quot;Адрес&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;row24&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:75,&quot;y&quot;:265,&quot;w&quot;:525,&quot;h&quot;:90,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[0,121,102]},{&quot;id&quot;:&quot;year24&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:105,&quot;y&quot;:282,&quot;w&quot;:150,&quot;h&quot;:56,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;2024&quot;,&quot;color&quot;:[0,121,102],&quot;lines&quot;:[&quot;2024&quot;],&quot;size&quot;:48,&quot;pitch&quot;:56,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;address24&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:326,&quot;y&quot;:282,&quot;w&quot;:248,&quot;h&quot;:56,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;Адрес&quot;,&quot;color&quot;:[0,121,102],&quot;lines&quot;:[&quot;Адрес&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;input&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:700,&quot;y&quot;:22,&quot;w&quot;:415,&quot;h&quot;:60,&quot;ink&quot;:&quot;orange&quot;,&quot;label&quot;:&quot;Твой ответ&quot;,&quot;color&quot;:[180,75,18],&quot;lines&quot;:[&quot;Твой ответ&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;query&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:715,&quot;y&quot;:277,&quot;w&quot;:200,&quot;h&quot;:66,&quot;ink&quot;:&quot;orange&quot;,&quot;label&quot;:&quot;2024&quot;,&quot;color&quot;:[180,75,18],&quot;lines&quot;:[&quot;2024&quot;],&quot;size&quot;:50,&quot;pitch&quot;:58,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;match&quot;,&quot;shape&quot;:&quot;arrow&quot;,&quot;x&quot;:702,&quot;y&quot;:310,&quot;w&quot;:-96,&quot;h&quot;:0,&quot;ink&quot;:&quot;orange&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[180,75,18]}],&quot;caption&quot;:&quot;По году 2024 агент выбирает одну из двух сохранённых записей.&quot;,&quot;move&quot;:950,&quot;read&quot;:3300},{&quot;nodes&quot;:[{&quot;id&quot;:&quot;book&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:55,&quot;y&quot;:22,&quot;w&quot;:540,&quot;h&quot;:60,&quot;ink&quot;:&quot;navy&quot;,&quot;label&quot;:&quot;Введение в NLP&quot;,&quot;color&quot;:[27,48,80],&quot;lines&quot;:[&quot;Введение в NLP&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;saved&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:45,&quot;y&quot;:100,&quot;w&quot;:585,&quot;h&quot;:380,&quot;ink&quot;:&quot;gray&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[92,112,133]},{&quot;id&quot;:&quot;row22&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:75,&quot;y&quot;:135,&quot;w&quot;:525,&quot;h&quot;:90,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[49,88,207]},{&quot;id&quot;:&quot;year22&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:105,&quot;y&quot;:152,&quot;w&quot;:150,&quot;h&quot;:56,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;2022&quot;,&quot;color&quot;:[49,88,207],&quot;lines&quot;:[&quot;2022&quot;],&quot;size&quot;:48,&quot;pitch&quot;:56,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;address22&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:326,&quot;y&quot;:152,&quot;w&quot;:248,&quot;h&quot;:56,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;Адрес&quot;,&quot;color&quot;:[49,88,207],&quot;lines&quot;:[&quot;Адрес&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;row24&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:75,&quot;y&quot;:265,&quot;w&quot;:525,&quot;h&quot;:90,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[0,121,102]},{&quot;id&quot;:&quot;year24&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:105,&quot;y&quot;:282,&quot;w&quot;:150,&quot;h&quot;:56,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;2024&quot;,&quot;color&quot;:[0,121,102],&quot;lines&quot;:[&quot;2024&quot;],&quot;size&quot;:48,&quot;pitch&quot;:56,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;address24&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:326,&quot;y&quot;:282,&quot;w&quot;:248,&quot;h&quot;:56,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;Адрес&quot;,&quot;color&quot;:[0,121,102],&quot;lines&quot;:[&quot;Адрес&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;input&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:700,&quot;y&quot;:22,&quot;w&quot;:415,&quot;h&quot;:60,&quot;ink&quot;:&quot;orange&quot;,&quot;label&quot;:&quot;Твой ответ&quot;,&quot;color&quot;:[180,75,18],&quot;lines&quot;:[&quot;Твой ответ&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;query&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:715,&quot;y&quot;:277,&quot;w&quot;:200,&quot;h&quot;:66,&quot;ink&quot;:&quot;orange&quot;,&quot;label&quot;:&quot;2024&quot;,&quot;color&quot;:[180,75,18],&quot;lines&quot;:[&quot;2024&quot;],&quot;size&quot;:50,&quot;pitch&quot;:58,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;match&quot;,&quot;shape&quot;:&quot;arrow&quot;,&quot;x&quot;:702,&quot;y&quot;:310,&quot;w&quot;:-96,&quot;h&quot;:0,&quot;ink&quot;:&quot;orange&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[180,75,18]},{&quot;id&quot;:&quot;extract&quot;,&quot;shape&quot;:&quot;arrow&quot;,&quot;x&quot;:450,&quot;y&quot;:345,&quot;w&quot;:0,&quot;h&quot;:50,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[0,121,102]},{&quot;id&quot;:&quot;result&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:326,&quot;y&quot;:401,&quot;w&quot;:248,&quot;h&quot;:62,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;Адрес&quot;,&quot;color&quot;:[0,121,102],&quot;lines&quot;:[&quot;Адрес&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false}],&quot;caption&quot;:&quot;Агент берёт адрес из выбранной записи.&quot;,&quot;move&quot;:520,&quot;read&quot;:2400},{&quot;nodes&quot;:[{&quot;id&quot;:&quot;book&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:55,&quot;y&quot;:22,&quot;w&quot;:540,&quot;h&quot;:60,&quot;ink&quot;:&quot;navy&quot;,&quot;label&quot;:&quot;Введение в NLP&quot;,&quot;color&quot;:[27,48,80],&quot;lines&quot;:[&quot;Введение в NLP&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;saved&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:45,&quot;y&quot;:100,&quot;w&quot;:585,&quot;h&quot;:380,&quot;ink&quot;:&quot;gray&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[92,112,133]},{&quot;id&quot;:&quot;row22&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:75,&quot;y&quot;:135,&quot;w&quot;:525,&quot;h&quot;:90,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[49,88,207]},{&quot;id&quot;:&quot;year22&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:105,&quot;y&quot;:152,&quot;w&quot;:150,&quot;h&quot;:56,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;2022&quot;,&quot;color&quot;:[49,88,207],&quot;lines&quot;:[&quot;2022&quot;],&quot;size&quot;:48,&quot;pitch&quot;:56,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;address22&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:326,&quot;y&quot;:152,&quot;w&quot;:248,&quot;h&quot;:56,&quot;ink&quot;:&quot;blue&quot;,&quot;label&quot;:&quot;Адрес&quot;,&quot;color&quot;:[49,88,207],&quot;lines&quot;:[&quot;Адрес&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;row24&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:75,&quot;y&quot;:265,&quot;w&quot;:525,&quot;h&quot;:90,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[0,121,102]},{&quot;id&quot;:&quot;year24&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:105,&quot;y&quot;:282,&quot;w&quot;:150,&quot;h&quot;:56,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;2024&quot;,&quot;color&quot;:[0,121,102],&quot;lines&quot;:[&quot;2024&quot;],&quot;size&quot;:48,&quot;pitch&quot;:56,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;address24&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:326,&quot;y&quot;:282,&quot;w&quot;:248,&quot;h&quot;:56,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;Адрес&quot;,&quot;color&quot;:[0,121,102],&quot;lines&quot;:[&quot;Адрес&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;input&quot;,&quot;shape&quot;:&quot;text&quot;,&quot;x&quot;:700,&quot;y&quot;:22,&quot;w&quot;:415,&quot;h&quot;:60,&quot;ink&quot;:&quot;orange&quot;,&quot;label&quot;:&quot;Твой ответ&quot;,&quot;color&quot;:[180,75,18],&quot;lines&quot;:[&quot;Твой ответ&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;query&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:715,&quot;y&quot;:277,&quot;w&quot;:200,&quot;h&quot;:66,&quot;ink&quot;:&quot;orange&quot;,&quot;label&quot;:&quot;2024&quot;,&quot;color&quot;:[180,75,18],&quot;lines&quot;:[&quot;2024&quot;],&quot;size&quot;:50,&quot;pitch&quot;:58,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;match&quot;,&quot;shape&quot;:&quot;arrow&quot;,&quot;x&quot;:702,&quot;y&quot;:310,&quot;w&quot;:-96,&quot;h&quot;:0,&quot;ink&quot;:&quot;orange&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[180,75,18]},{&quot;id&quot;:&quot;result&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:796,&quot;y&quot;:401,&quot;w&quot;:248,&quot;h&quot;:62,&quot;ink&quot;:&quot;teal&quot;,&quot;label&quot;:&quot;Адрес&quot;,&quot;color&quot;:[0,121,102],&quot;lines&quot;:[&quot;Адрес&quot;],&quot;size&quot;:42,&quot;pitch&quot;:49,&quot;vertical&quot;:false},{&quot;id&quot;:&quot;output&quot;,&quot;shape&quot;:&quot;box&quot;,&quot;x&quot;:722,&quot;y&quot;:379,&quot;w&quot;:395,&quot;h&quot;:101,&quot;ink&quot;:&quot;gray&quot;,&quot;label&quot;:&quot;-&quot;,&quot;color&quot;:[92,112,133]}],&quot;caption&quot;:&quot;Адрес издания 2024 года поступает в ответ без нового запроса к каталогу.&quot;,&quot;move&quot;:1080,&quot;read&quot;:4100}]"></canvas>
+      <p class="explain">Для учебника сохранены две актуальные записи. Издания стоят в разных залах.</p>
+      <div class="transport"><button type="button" id="play">Смотреть</button>
+        <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Ход анимации">
+        <button type="button" id="replay" aria-label="Посмотреть сначала" title="Сначала">↺</button></div>
+      <details><summary>Читать объяснение</summary><p>Для учебника сохранены две актуальные записи. Издания стоят в разных залах.</p><p>Ты уточняешь год выпуска. В запросе появляется 2024.</p><p>По году 2024 агент выбирает одну из двух сохранённых записей.</p><p>Агент берёт адрес из выбранной записи.</p><p>Адрес издания 2024 года поступает в ответ без нового запроса к каталогу.</p></details></figure><section class="part"><h2>Пустая выдача и сбой</h2><p>Каталог может успешно выполнить поиск по названию &quot;Введение в NLP&quot; и вернуть пустой список. Тогда помощник может сказать, что по указанному названию совпадений не нашлось. Чтобы расширить поиск, можно проверить написание или попробовать поиск по автору, если его имя известно.</p><p>При сбое связи запрос мог вообще не дойти до каталога. Если ответ так и не получен, помощник сообщает, что пока не смог проверить наличие учебника. Программа хранит статус вызова отдельно от списка совпадений, чтобы модель могла понять, состоялся ли поиск и на чём основан ответ.</p><p>В двух результатах может стоять одинаковое значение &quot;найдено 0&quot;. Статус успешного вызова показывает, что каталог обработал запрос и вернул пустой список. Статус сбоя показывает, что содержательного ответа нет. По одному числу модель не сможет определить, какое сообщение подходит для читателя.</p><aside><b>Пример</b> После сбоя подойдёт ответ &quot;Адрес пока проверить не удалось&quot;.</aside></section><section class="part"><h2>Описание инструмента</h2><p>Чтобы модель могла предложить поиск &quot;Введение в NLP&quot;, программа даёт ей описание инструмента. В нём указано, как называется функция, для чего она нужна и какие данные принимает. Если поиск по названию ждёт одну строку, это прямо записывают в описании аргументов.</p><p>Предложение модели можно передать как отдельную запись с именем функции и значением аргумента. Тогда программа может взять из неё название &quot;Введение в NLP&quot;, проверить его и выполнить поиск. Обычная реплика помощника о намерении посмотреть каталог сама по себе вызова не создаёт.</p><p>Один способ организовать обмен – описать поля вызова заранее, чтобы модель заполняла их в заданном формате. Другой способ подходит для заранее известного сценария – программа сама выбирает поиск по названию, а модель извлекает название из вопроса. В обоих случаях программа проверяет данные перед обращением к каталогу.</p><aside><b>Пример</b> Для строки &quot;Введение в NLP&quot; проверка формата подтверждает, что название передано текстом.</aside></section><section class="part"><h2>Цикл и состояние</h2><p>Для поиска &quot;Введение в NLP&quot; программе хватает последовательности из нескольких шагов. Она передаёт вопрос модели, получает предложение о вызове, проверяет его и обращается к каталогу. Затем добавляет результат в состояние и снова обращается к модели, чтобы та подготовила ответ с учётом найденных данных.</p><p>Такую последовательность можно организовать как цикл. После результата модель предлагает следующий шаг или составляет ответ. С одной доступной книгой по известному адресу цикл заканчивается ответом. При двух разных изданиях программа сохраняет обе записи и ждёт, пока ты уточнишь год выпуска.</p><p>Простой сценарий можно задать явными переходами. После успешного поиска с одной подходящей записью программа передаёт её для ответа, а при двух изданиях предлагает уточнить год. Такой порядок удобно проследить, когда варианты результата заранее известны и для каждого требуется понятное действие.</p><aside><b>Пример</b> Сохранённые годы и адреса позволяют обработать уточнение &quot;2024&quot; без нового поиска.</aside></section><section class="part"><h2>Лимит вызовов</h2><p>Каждое обращение к каталогу занимает время. Для учебного агента мы задаём лимит в два обращения на поиск учебника &quot;Введение в NLP&quot;. Если первый вызов завершился временным сбоем, остаётся одна попытка. Программа проверяет остаток лимита перед тем, как выполнить предложенный вызов.</p><p>Если оба обращения завершились тайм-аутом, программа останавливает попытки, даже когда модель предлагает поиск в третий раз. Новых данных о книге по-прежнему нет. Помощник сообщает, что адрес проверить не удалось. Лимит в два обращения – правило этого учебного примера, заданное самой программой.</p><p>Счётчик учитывает отправленные обращения, включая те, которые завершились тайм-аутом. Предложение с пропущенным названием программа отклоняет до отправки, поэтому оно не расходует вызов. Счётчик стоит хранить рядом с результатами поиска, чтобы каждое новое решение учитывало уже потраченные попытки.</p><aside><b>Пример</b> После двух обращений можно попросить автора. Ещё один запрос в рамках этого поиска программа остановит.</aside></section><section id="interactive" class="wide explore">
+      <h2>Как изменится ответ помощника, если изменится только результат поиска?</h2><p>Выбери условие и предположи, что произойдёт.</p>
+      <div class="branches">
+        <div class="modes" role="group" aria-label="Условия опыта"><button aria-controls="panel0" aria-pressed="true">Одна книга</button><button aria-controls="panel1" aria-pressed="false">Два издания</button><button aria-controls="panel2" aria-pressed="false">Сбой связи</button></div>
+        <svg class="paths" viewBox="0 0 100 180" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path d="M0 26 C55 26 45 90 100 90"/><path d="M0 90 H100"/><path d="M0 154 C55 154 45 90 100 90"/>
+        </svg>
+        <div aria-live="polite"><div class="panel" id="panel0"><p><b>Одна книга</b> · В каталоге одно совпадение. Книга доступна в зале 2 на полке Б7.</p>
+          <details><summary>Проверить прогноз</summary>
+          <p><strong>Помощник называет зал 2 и полку Б7.</strong></p><p>Запись одна и адрес известен. Дополнительный поиск уже ничего не уточнит.</p></details></div><div class="panel" id="panel1"><p><b>Два издания</b> · Совпали названия изданий 2022 и 2024 годов. Они стоят в разных залах.</p>
+          <details><summary>Проверить прогноз</summary>
+          <p><strong>Помощник спрашивает, какой год издания нужен.</strong></p><p>Адрес зависит от издания. Случайный выбор может привести читателя в другой зал.</p></details></div><div class="panel" id="panel2"><p><b>Сбой связи</b> · Каталог не ответил за отведённое время. Повторные попытки закончились.</p>
+          <details><summary>Проверить прогноз</summary>
+          <p><strong>Помощник сообщает, что пока не смог проверить наличие книги.</strong></p><p>Сбой соединения ничего не говорит о наличии экземпляров. Адрес тоже неизвестен.</p></details></div></div>
+      </div></section><section id="practice"><h2>Практика</h2><div class="task"><strong id="problem-1">1. Помощник предложил вызвать поиск по названию. Читатель уже спрашивает номер полки. Какие сведения нужны для ответа?</strong>
+          <details><summary>Подсказка</summary><p>Отдели предложение о действии от того, что уже известно о книге.</p></details>
+          <details><summary>Решение</summary><p>Нужен успешный ответ каталога с адресом подходящего экземпляра. Пока есть только название и намерение выполнить поиск.</p></details></div><div class="task"><strong id="problem-2">2. В состоянии есть две книги с одним названием, годами и адресами. Читатель уточнил год. Нужен ли ещё один поиск?</strong>
+          <details><summary>Подсказка</summary><p>Посмотри, каких данных по-прежнему не хватает.</p></details>
+          <details><summary>Решение</summary><p>Если год однозначно определяет одну из двух записей и сведения актуальны, можно взять адрес из состояния.</p></details></div></section><section id="quiz"><h2>Тест</h2><form data-correct="1"><fieldset><legend>1. Кто выполняет предложенный вызов в нашем примере?</legend>
+          <label><input type="radio" name="q0" value="0" required>Сама языковая модель при выдаче текста.</label><label><input type="radio" name="q0" value="1" required>Программа, которая управляет агентом.</label><label><input type="radio" name="q0" value="2" required>Читатель после каждого шага.</label></fieldset><button type="submit">Проверить</button>
+          <div class="reply" hidden role="status"><strong></strong><p>Модель указывает инструмент и аргументы. Программа проверяет их и обращается к каталогу.</p></div>
+          <noscript><details><summary>Ответ</summary>Программа, которая управляет агентом. Модель указывает инструмент и аргументы. Программа проверяет их и обращается к каталогу.</details></noscript></form><form data-correct="2"><fieldset><legend>2. Каталог вернул две книги с одинаковым названием и разными годами. Что поможет выбрать одну?</legend>
+          <label><input type="radio" name="q1" value="0" required>Повторить тот же запрос без изменений.</label><label><input type="radio" name="q1" value="1" required>Взять первую строку списка.</label><label><input type="radio" name="q1" value="2" required>Уточнить у читателя год издания.</label></fieldset><button type="submit">Проверить</button>
+          <div class="reply" hidden role="status"><strong></strong><p>Год различает две найденные записи. Повторный поиск с теми же данными не уточняет намерение читателя.</p></div>
+          <noscript><details><summary>Ответ</summary>Уточнить у читателя год издания. Год различает две найденные записи. Повторный поиск с теми же данными не уточняет намерение читателя.</details></noscript></form><form data-correct="0"><fieldset><legend>3. Зачем сохранять результат поиска в состоянии?</legend>
+          <label><input type="radio" name="q2" value="0" required>Чтобы использовать найденные данные на следующем шаге.</label><label><input type="radio" name="q2" value="1" required>Чтобы навсегда изменить веса модели.</label><label><input type="radio" name="q2" value="2" required>Чтобы всем читателям показывать одну и ту же книгу.</label></fieldset><button type="submit">Проверить</button>
+          <div class="reply" hidden role="status"><strong></strong><p>Программа передаёт нужные данные модели при следующем обращении. Для этого не требуется переобучение.</p></div>
+          <noscript><details><summary>Ответ</summary>Чтобы использовать найденные данные на следующем шаге. Программа передаёт нужные данные модели при следующем обращении. Для этого не требуется переобучение.</details></noscript></form><div class="toolbar"><strong id="score" aria-live="polite"></strong><button id="retry">Начать заново</button></div></section><section id="summary"><small>Итог</small><p>Модель предлагает действие по имеющимся данным. Программа решает, можно ли его выполнить, и возвращает результат модели. Достоверность ответа о полке зависит от того, что удалось узнать из каталога.</p></section></main>
+      <footer>Учебный пример с вымышленным каталогом. <a href="https://developers.openai.com/api/docs/guides/function-calling/">Как работает вызов функций</a>. <a href="#start">Наверх</a></footer></div>
+    </div><script>(()=>{
+  const host=document.querySelector('[data-type-settings]');
+  const key="nlp-reader-type";
+  const root=document.documentElement;
+  const theme=document.getElementById("theme");
+  const moon='<path d="M20 14A9 9 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/>';
+  const sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>';
+  let prefs={font:"serif",size:0};
+  host.innerHTML='<summary aria-label="Шрифт и размер текста" title="Оформление текста">Аа</summary>'+
+    '<div class="type-panel"><strong>Оформление текста</strong>'+
+    '<div role="group" aria-label="Шрифт"><button type="button" data-font="serif">Serif</button>'+
+    '<button type="button" data-font="sans">Sans</button>'+
+    '<button type="button" data-font="mono">Mono</button></div>'+
+    '<div class="size-row"><button type="button" aria-label="Уменьшить шрифт">А−</button>'+
+    '<output aria-live="polite"></output><button type="button" aria-label="Увеличить шрифт">А+</button></div></div>';
+  const down=host.querySelector('.size-row button'), up=host.querySelector('.size-row button:last-child');
+  const fonts=host.querySelectorAll('button[data-font]');
+  function apply(){
+    root.dataset.font=prefs.font;
+    if(theme){
+      root.dataset.theme=prefs.dark ? "dark" : "light";
+      theme.title=prefs.dark ? "Включить светлую тему" : "Включить тёмную тему";
+      theme.setAttribute("aria-label",theme.title);
+      theme.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(prefs.dark?sun:moon)+'</svg>';
+    }
+    root.style.setProperty("--type-scale",1+prefs.size*.1);
+    fonts.forEach(button=>button.setAttribute("aria-pressed",String(prefs.font===button.dataset.font)));
+    down.disabled=prefs.size<=-1;
+    up.disabled=prefs.size>=3;
+    host.querySelector("output").value=(100+prefs.size*10)+" %";
+    window.dispatchEvent(new Event('resize'));
+  }
+  function load(){
+    try{
+      const data=JSON.parse(localStorage.getItem(key));
+      if(data && ['serif','sans','mono'].includes(data.font) && Number.isInteger(data.size) && data.size>=-1 && data.size<=3) prefs=data;
+    } catch { /* Offline documents may only have per-page preferences. */ }
+    apply();
+  }
+  function save(){
+    apply();
+    try{localStorage.setItem(key,JSON.stringify(prefs))}
+    catch{host.querySelector('output').title="Действует в этой вкладке"}
+  }
+  if(theme) theme.onclick=()=>{prefs.dark=!prefs.dark;save()};
+  fonts.forEach(button=>button.onclick=()=>{prefs.font=button.dataset.font;save()});
+  down.onclick=()=>{prefs.size--;save()};
+  up.onclick=()=>{prefs.size++;save()};
+  document.addEventListener("pointerdown",e=>{if(!host.contains(e.target)) host.open=false});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&host.open){host.open=false;host.querySelector("summary").focus()}
+  });
+  window.addEventListener("storage",e=>{if(e.key===key) load()});
+  load();
+})();
+
+"use strict";
+const $=id=>document.getElementById(id);
+const contents=document.querySelector(".contents"), toc=contents.querySelector("nav");
+const compact=matchMedia("(max-width: 960px)");
+const handle=contents.querySelector("summary");
+function adjustContents(){
+  contents.open=!compact.matches;
+  handle.tabIndex=compact.matches?0:-1;
+  if(compact.matches) document.querySelector(".reading-tools").before(contents);
+  else document.querySelector(".reader-layout").prepend(contents);
+}
+adjustContents();
+compact.addEventListener("change",adjustContents);
+document.addEventListener("pointerdown",event=>{
+  if(compact.matches && !contents.contains(event.target)) contents.open=false;
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape" && compact.matches && contents.open){contents.open=false;handle.focus()}
+});
+if(location.protocol==="file:"){
+  const brand=document.querySelector(".brand");
+  brand.href="#start";
+  brand.textContent="NLP в движении";
+}
+const shortcuts={terms:"Определения",qkv:"Запрос, ключ и значение",formula:"Формула внимания",
+  numbers:"Числовой пример",diagram:"Схема",image:"Инфографика",interactive:"Эксперимент",
+  practice:"Практика",quiz:"Тест",summary:"Итог"};
+const chapters=[], navlinks=[];
+let chapterNo=0, formulaNo=0;
+function heading(node){
+  const copy=node.cloneNode(true);
+  copy.querySelectorAll(".katex-mathml").forEach(k=>k.remove());
+  return copy.textContent.trim();
+}
+for(const block of document.querySelector("main").children){
+  const link=document.createElement("a");
+  if(block.classList.contains("part")){
+    block.id="chapter-"+(++chapterNo);
+    const number=document.createElement("span");
+    number.textContent=String(chapterNo).padStart(2,"0");
+    link.append(number,heading(block.querySelector("h2")));
+  }else{
+    if(!block.id && block.querySelector(".terms"))block.id="terms";
+    let label=shortcuts[block.id];
+    if(block.querySelector(".mathnote")){
+      if(!block.id) block.id="formula";
+      label="Формула "+(++formulaNo);
+      const h=block.querySelector("h3");
+      if(h && heading(h).length<=44)label=heading(h);
+    }
+    if(block.id==="gif") label=block.querySelector("canvas")?.getAttribute("aria-label") || "Разбор по шагам";
+    if(!label) continue;
+    link.className="shortcut";
+    link.textContent=label;
+  }
+  link.href="#"+block.id;
+  link.onclick=()=>{
+    if(compact.matches){
+      contents.open=false;
+      block.tabIndex=-1;
+      block.focus({preventScroll:true});
+    }
+  };
+  toc.append(link);
+  chapters.push(block);
+  navlinks.push(link);
+}
+const progress=document.querySelector(".reading-progress");
+const runningTitle=document.querySelector(".running-title"), title=document.querySelector(".intro h1");
+const header=document.querySelector("header");
+let current=-1;
+function follow(){
+  const link=navlinks[current];
+  if(!link)return;
+  const box=compact.matches?toc:contents;
+  const item=link.getBoundingClientRect(), region=box.getBoundingClientRect();
+  if(item.top<region.top || item.bottom>region.bottom)
+    box.scrollTop+=item.top-region.top-box.clientHeight/3;
+}
+contents.addEventListener("toggle",()=>{if(contents.open)follow()});
+function reading(){
+  if(title) runningTitle.hidden=title.getBoundingClientRect().bottom>header.getBoundingClientRect().bottom;
+  let idx=0;
+  for(let i=0;i<chapters.length;i++){
+    if(chapters[i].getBoundingClientRect().top<=Math.min(168,innerHeight/3))idx=i;
+  }
+  const remaining=document.documentElement.scrollHeight-innerHeight;
+  if(scrollY>=remaining-2 && remaining>0)idx=chapters.length-1;
+  if(current!==idx && navlinks.length){
+    current=idx;
+    for(const link of navlinks) link.removeAttribute("aria-current");
+    navlinks[idx].setAttribute("aria-current","location");
+    if(!compact.matches) follow();
+  }
+  progress.style.transform="scaleX("+Math.min(1,scrollY/Math.max(1,remaining))+")";
+}
+addEventListener("scroll",reading,{passive:true});
+addEventListener("resize",reading);
+function openReview(){
+  if(location.hash==="#review" && $("review")) $("review").open=true;
+}
+addEventListener("hashchange",openReview);
+addEventListener("load",()=>{
+  openReview();
+  if(location.hash) $(location.hash.slice(1))?.scrollIntoView();
+  reading();
+});
+
+// Arrows follow the measured text boxes, including when fonts or viewport change.
+const flow=$("diagram")?.querySelector("ol");
+if(flow){
+  const parallel=$("diagram").dataset.flow==="parallel";
+  const boxes=[...flow.children];
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("aria-hidden","true");
+  flow.before(svg);
+  function connect(){
+    svg.replaceChildren();
+    const base=svg.getBoundingClientRect();
+    const points=boxes.map(box=>{
+      const r=box.getBoundingClientRect();
+      return {x:r.left-base.left+r.width/2,top:r.top-base.top,bottom:r.bottom-base.top};
+    });
+    function arrow(from,to){
+      const a=points[from],b=points[to],y=b.top-4,m=(a.bottom+y)/2;
+      const end=b.x+(parallel&&to===3?(from===1?-20:20):0);
+      const path=document.createElementNS(svg.namespaceURI,"path");
+      path.setAttribute("d","M"+a.x+" "+a.bottom+" C"+a.x+" "+m+" "+end+" "+m+" "+end+" "+y+" m-5 -6 l5 6 5 -6");
+      path.setAttribute("class","to-"+to);
+      svg.append(path);
+    }
+    if(parallel){arrow(0,1);arrow(0,2);arrow(1,3);arrow(2,3)}
+    else boxes.slice(1).forEach((_,i)=>arrow(i,i+1));
+  }
+  const watch=new ResizeObserver(connect);
+  for(const node of [flow,...boxes])watch.observe(node);
+}
+if($("legacy-play")){
+  const pic=$("legacy-film"), still=pic.src;
+  $("legacy-play").onclick=()=>{
+    const start=pic.src===still;
+    pic.src=start?pic.dataset.motion:still;
+    $("legacy-play").textContent=start?"Остановить":"Смотреть";
+  };
+}
+const modes=[...document.querySelectorAll(".modes button")];
+const paths=[...document.querySelectorAll(".paths path")];
+modes.forEach((button,index)=>{
+  button.onclick=()=>{
+    paths.forEach((path,i)=>path.classList.toggle("active",i===index));
+    for(const option of modes) {
+      const current=button===option, panel=$(option.getAttribute("aria-controls"));
+      option.setAttribute("aria-pressed",current);
+      panel.hidden=!current;
+      if(!current) panel.querySelector("details").open=false;
+    }
+  };
+});
+if (modes.length) modes[0].click();
+// Only numbers and escaped text are read from the generated lesson.
+const investigation=document.querySelector(".investigation");
+if(investigation){
+  const area=investigation;
+  const rows=JSON.parse(area.dataset.values), answers=JSON.parse(area.dataset.answers);
+  const settings=[...area.querySelectorAll(".settings button")];
+  const guesses=[...area.querySelectorAll(".guesses button")];
+  const measures=[...area.querySelectorAll(".measure")];
+  const trials=area.querySelectorAll(".trial"), forecast=area.querySelector(".forecast");
+  const verdict=area.querySelector(".verdict"), skip=area.querySelector(".skip");
+  const format=new Intl.NumberFormat("ru-RU",{maximumSignificantDigits:5});
+  let current=0;
+  function showMetrics(i){
+    if(!measures.length)return;
+    area.querySelector(".measure-note").textContent=i?
+      "Было → стало. Вертикальная черта показывает исходное значение.":"Исходные значения";
+    measures.forEach((metric,j)=>{
+      // Comparable quantities must share an axis, including its zero.
+      const values=rows.flatMap(row=>row.filter((_,k)=>measures[k].dataset.unit===metric.dataset.unit));
+      const first=rows[0][j], next=rows[i][j];
+      const min=Math.min(0,...values), span=Math.max(0,...values)-min || 1;
+      const position=n=>100*(n-min)/span+"%";
+      const sameText=first!==next && format.format(first)===format.format(next);
+      const label=n=>(sameText?String(n).replace(".",","):format.format(n))+metric.dataset.unit;
+      metric.querySelector("b").textContent=i?label(first)+" → "+label(next):label(first);
+      const bar=metric.querySelector("i");
+      bar.style.left=position(Math.min(0,next));
+      bar.style.width=100*Math.abs(next)/span+"%";
+      const mark=metric.querySelector("em");
+      mark.hidden=!i;
+      mark.style.left=position(first);
+    });
+  }
+  function select(i){
+    current=i;
+    settings.forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
+    guesses.forEach(b=>b.setAttribute("aria-pressed","false"));
+    trials.forEach((t,k)=>t.hidden=i!==0 || k!==0);
+    area.querySelector(".try-other").hidden=i!==0;
+    forecast.hidden=i===0;
+    skip.hidden=false;
+    verdict.textContent="";
+    showMetrics(0);
+  }
+  function reveal(guess){
+    const correct=answers[current];
+    guesses.forEach((b,k)=>b.setAttribute("aria-pressed",k===guess));
+    verdict.textContent=guess===null?"Результат":guess===correct?"Прогноз верный":
+      "Прогноз не совпал. Верный вариант – "+guesses[correct].textContent+".";
+    skip.hidden=true;
+    trials[current].hidden=false;
+    showMetrics(current);
+  }
+  settings.forEach((b,i)=>b.onclick=()=>select(i));
+  guesses.forEach((b,i)=>b.onclick=()=>reveal(i));
+  skip.onclick=()=>reveal(null);
+  select(0);
+}
+
+// Decimal and fractional input. Round the exact ratio with the same rule as Python.
+function decimalAnswer(value, digits){
+  const text=value.replace(/−/g,"-").replace(",",".").replace(/\s*\/\s*/g,"/");
+  const match=/^([+-]?)(?:(\d+)\/(\d+)|(\d*)\.(\d+)|(\d+))$/.exec(text);
+  if(!match)return null;
+  const n=BigInt(match[2] || match[6] || match[4]+match[5]);
+  const d=match[3]?BigInt(match[3]):10n**BigInt((match[5]||"").length);
+  if(!d || (!digits && n%d))return null;
+  const scaled=(n*10n**BigInt(digits)*2n+d)/(2n*d);
+  const s=scaled.toString().padStart(digits+1,"0");
+  const sign=scaled && match[1]==="-"?"-":"";
+  return sign+(digits?s.slice(0,-digits)+"."+s.slice(-digits):s);
+}
+for(const form of document.querySelectorAll("#practice form.answer")){
+  const key=JSON.parse(form.dataset.key), field=form.querySelector("input");
+  const reply=form.querySelector(".reply");
+  function reset(){
+    reply.hidden=true;
+    delete form.dataset.answer;
+    field.removeAttribute("aria-invalid");
+  }
+  field.oninput=reset;
+  form.onreset=()=>{
+    reset();
+    form.parentElement.querySelectorAll("details").forEach(d=>d.open=false);
+    field.focus();
+  };
+  form.onsubmit=event=>{
+    event.preventDefault();
+    let value=field.value.trim();
+    const numeric=form.dataset.kind==="number";
+    if(numeric){
+      if(form.querySelector(".answer-row span").textContent==="%")value=value.replace(/\s*%$/,"");
+      value=decimalAnswer(value, Number(form.dataset.digits));
+    }else{
+      value=value.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ");
+    }
+    const ok=key.answers.includes(value), familiar=value===key.mistake;
+    form.dataset.answer=String(ok);
+    field.setAttribute("aria-invalid",String(!ok));
+    reply.querySelector("strong").textContent=!value?
+      (numeric?"Проверь формат числа и округление. Можно ввести дробь.":"Введи ответ перед проверкой."):
+      ok?"Верно.":familiar?"Проверь ход решения.":
+      (numeric?"Ответ не совпал. Проверь исходные данные и единицы.":"Проверь ответ и формулировку в условии.");
+    reply.querySelector("p").hidden=!familiar;
+    reply.hidden=false;
+  };
+}
+
+const quizzes=[...document.querySelectorAll("#quiz form")];
+function score(){
+  const answered=quizzes.filter(q=>q.dataset.answer);
+  const hits=answered.filter(q=>q.dataset.answer==="true");
+  $("score").textContent="Верно "+hits.length+" из "+quizzes.length+" · осталось "+(quizzes.length-answered.length);
+  $("retry").hidden=!quizzes.some(q=>q.querySelector("input:checked"));
+}
+function clear(form) {
+  form.querySelector(".reply").hidden=true;
+  delete form.dataset.answer;
+  score();
+}
+for (const form of quizzes) {
+  form.onchange=()=>clear(form);
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const correct=form.querySelector('input[value="'+form.dataset.correct+'"]');
+    const reply=form.querySelector(".reply");
+    form.dataset.answer=String(correct.checked);
+    reply.hidden=false;
+    const heading=reply.querySelector("strong");
+    heading.textContent=correct.checked ? "Верно" : "Верный ответ – ";
+    if(!correct.checked) {
+      for(const child of correct.parentElement.childNodes)
+        if(child!==correct) heading.append(child.cloneNode(true));
+    }
+    score();
+  };
+}
+if (quizzes.length) {
+  score();
+  $("retry").onclick=()=>{
+    quizzes.forEach(form=>{form.reset();clear(form)});
+    location.hash="quiz";
+    quizzes[0].querySelector("input").focus({preventScroll:true});
+  };
+}
+if ($("delta")) {
+  const format=(x,n=2)=>x.toFixed(n).replace(".",",").replace("-","−");
+  function recalculate() {
+    const n=Number($("delta").value), delta=n*Math.log(3)/100;
+    const a=1/(1+Math.exp(-delta)), b=1-a;
+    for(const b of document.querySelectorAll("[data-delta]"))
+      b.setAttribute("aria-pressed",String(Number(b.dataset.delta)===n));
+    $("mix").firstElementChild.style.width=(100*a)+"%";
+    $("diff").textContent=({"100":"ln 3","-100":"−ln 3","0":"0"})[n] || format(delta);
+    $("w1").textContent=format(100*a,1)+"%";
+    $("w2").textContent=format(100*b,1)+"%";
+    $("result").textContent=format(10*a)+" + "+format(2*b)+(n%100===0?" = ":" ≈ ")+format(10*a+2*b);
+    $("why").textContent=n===0?"При равных оценках оба веса равны половине. Получилось среднее значений 10 и 2.":
+      n>0?"У «Кот» выше оценка, значит, больше вес. Смесь ближе к 10.":
+      "Теперь ключ «пса» получил больший вес. Смесь ближе к 2, хотя сами значения не менялись.";
+  }
+  $("delta").oninput=recalculate;
+  for(const btn of document.querySelectorAll("[data-delta]")){
+    btn.onclick=()=>{$("delta").value=btn.dataset.delta;recalculate()};
+  }
+  recalculate();
+}
+if($("strength")){
+  const fixed=(x,n)=>x.toFixed(n).replace(".",",");
+  function predict(){
+    const scale=Number($("strength").value)/100;
+    const adjustment=scale/(1+Math.exp(-1));
+    const p=1/(1+Math.exp(1-2*adjustment));
+    for(const b of document.querySelectorAll("[data-gain]"))
+      b.setAttribute("aria-pressed",String(b.dataset.gain===$("strength").value));
+    $("gain").value=fixed(scale,2);
+    $("mix").firstElementChild.style.width=(100*p)+"%";
+    $("w1").textContent=fixed(100*p,1)+"%";
+    $("w2").textContent=fixed(100*(1-p),1)+"%";
+    $("result").textContent=p>.5?"Заказ отправлен":"Заказ уже…";
+    $("why").textContent="Логиты "+fixed(adjustment,3)+" и "+fixed(1-adjustment,3)+
+      ". Потеря "+fixed(-Math.log(p),3)+" ната.";
+  }
+  $("strength").oninput=predict;
+  for(const b of document.querySelectorAll("[data-gain]")){
+    b.onclick=()=>{$("strength").value=b.dataset.gain;predict()};
+  }
+  predict();
+}
+
+/* A time-based diagram. The lesson supplies geometry and plain text only. */
+(()=>{
+  const canvas=document.getElementById("film"), ctx=canvas.getContext("2d");
+  const scene=JSON.parse(canvas.dataset.scene);
+  const el=id=>document.getElementById(id), play=el("play"), seek=el("seek");
+  const caption=document.querySelector(".motion .explain");
+  ctx.setTransform(2,0,0,2,0,0);
+  ctx.lineCap="round";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  const clamp=f=>Math.min(1,Math.max(0,f));
+  const ease=f=>f*f*(3-2*f);
+  const mix=(a,b,t)=>a+(b-a)*t;
+  function paint(node,opacity=1,enter=1){
+    if(opacity<=0) return;
+    const {x,y,w,h,shape,color,lines}=node;
+    const ink="rgb("+color.join(",")+")";
+    ctx.globalAlpha=opacity;
+    ctx.strokeStyle=ink;
+    ctx.fillStyle=ink;
+    if(shape==="line" || shape==="arrow"){
+      const dx=w*enter,dy=h*enter, len=Math.hypot(dx,dy);
+      if(len<1)return;
+      ctx.lineWidth=Math.min(5,len/5);
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();
+      if(shape==="arrow"){
+        const ux=dx/len,uy=dy/len,n=Math.min(20,len*.78);
+        ctx.beginPath();ctx.moveTo(x+dx,y+dy);
+        ctx.lineTo(x+dx-n*(ux+.47*uy),y+dy-n*(uy-.47*ux));
+        ctx.lineTo(x+dx-n*(ux-.47*uy),y+dy-n*(uy+.47*ux));
+        ctx.fill();
+      }
+      return;
+    }
+    if(shape!=="text"){
+      ctx.beginPath();
+      if(shape==="ellipse")ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);
+      else ctx.roundRect(x,y,w,h,Math.min(15,w/4,h/4));
+      ctx.lineWidth=3;
+      if(shape==="solid") ctx.fill();
+      else if(lines){
+        ctx.fillStyle="rgb("+color.map(c=>Math.round(230+.1*c)).join(",")+")";
+        ctx.fill();
+      }
+      ctx.stroke();
+    }
+    if(!lines) return;
+    ctx.fillStyle=shape==="solid"?"#fff":ink;
+    ctx.font="bold "+node.size+"px Arial,sans-serif";
+    ctx.save();
+    ctx.translate(x+w/2,y+h/2);
+    if(node.vertical)ctx.rotate(-Math.PI/2);
+    const lineWidth=Math.max(2,(node.vertical?h:w)-5);
+    lines.forEach((s,i)=>ctx.fillText(s,0,(i-(lines.length-1)/2)*node.pitch+node.size*.035,lineWidth));
+    ctx.restore();
+  }
+  // Start removing outgoing marks before the incoming ones cross their paths.
+  function between(a,b,u){
+    const t=ease(u);
+    if(!a || !b || a.shape!==b.shape){
+      if(a) paint(a,1-ease(clamp(u*2.35)));
+      if(b){
+        const pct=ease(clamp((u-(a ? .38 : .05))/(a ? .62 : .95)));
+        const enter={...b};
+        if(!["line","arrow"].includes(b.shape)){
+          const zoom=.78+.22*pct;
+          enter.x+=b.w*(1-zoom)/2;enter.y+=b.h*(1-zoom)/2;
+          enter.w*=zoom;enter.h*=zoom;
+          if(b.size)enter.size*=zoom;
+        }
+        paint(enter,pct,pct);
+      }
+      return;
+    }
+    const node={...(t<.5?a:b)};
+    for(const k of ["x","y","w","h"])node[k]=mix(a[k],b[k],t);
+    node.color=a.color.map((v,i)=>Math.round(mix(v,b.color[i],t)));
+    if(a.size&&b.size) node.size=mix(a.size,b.size,t);
+    paint(node);
+  }
+  let end=0;
+  for(let i=0;i<scene.length;i++){
+    const beat=scene[i];
+    const prev=new Map((scene[i-1]?.nodes||beat.nodes).map(n=>[n.id,n]));
+    const next=new Map(beat.nodes.map(n=>[n.id,n]));
+    beat.pairs=[...new Set([...prev.keys(),...next.keys()])].map(id=>[prev.get(id),next.get(id)]);
+    const layer=n=>["line","arrow"].includes(n.shape)?0:n.shape==="text"?2:1;
+    beat.pairs.sort(([a,b],[c,d])=>layer(b||a)-layer(d||c));
+    beat.start=end;
+    beat.duration=i===0?Math.min(1800,beat.read*.53):Math.max(2000,beat.read*.7+beat.move*.38);
+    beat.travel=Math.min(beat.duration*.88,beat.duration*.52+beat.move*.72);
+    end+=beat.duration;
+  }
+  let elapsed=0,playing=!matchMedia("(prefers-reduced-motion: reduce)").matches,visible=false,raf=0,last=null;
+  function draw(){
+    const beat=scene.find(b=>elapsed<b.start+b.duration)||scene[scene.length-1];
+    const t=clamp((elapsed-beat.start)/beat.travel);
+    ctx.clearRect(0,0,1200,500);
+    for(const [a,b] of beat.pairs) between(a,b,t);
+    if(caption.textContent!==beat.caption) caption.textContent=beat.caption;
+    seek.value=Math.round(1000*elapsed/end);
+    seek.setAttribute("aria-valuetext",Math.round(elapsed/1000)+" из "+Math.round(end/1000)+" секунд");
+  }
+  function tick(now){
+    if(last!==null) elapsed=Math.min(end,elapsed+now-last);
+    last=now;
+    draw();
+    if(elapsed>=end){playing=false;sync()}
+    else raf=requestAnimationFrame(tick);
+  }
+  function sync(){
+    cancelAnimationFrame(raf);
+    last=null;
+    play.textContent=playing?"Пауза":elapsed===end?"Повторить":elapsed?"Продолжить":"Смотреть";
+    if(playing&&visible&&!document.hidden) raf=requestAnimationFrame(tick);
+  }
+  play.onclick=()=>{if(elapsed===end) elapsed=0;playing=!playing;sync()};
+  el("replay").onclick=()=>{elapsed=0;playing=true;sync()};
+  seek.oninput=()=>{playing=false;elapsed=end*(Number(seek.value)/1000);draw();sync()};
+  document.addEventListener("visibilitychange",sync);
+  new IntersectionObserver(([entry])=>{visible=entry.intersectionRatio>=.35;sync()},{threshold:.35}).observe(canvas);
+  draw();sync();
+})();
+</script></body></html>

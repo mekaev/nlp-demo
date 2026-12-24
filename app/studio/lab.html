@@ -1,0 +1,17 @@
+<section id="interactive" class="wide explore lab">
+  <small>Эксперимент с attention</small>
+  <h2>Что изменится, если ключи получат равные оценки?</h2>
+  <p>Предскажи результат, затем передвинь ползунок. Меняется первая координата запроса. Вторая оценка остаётся нулевой, а значения – 10 и 2.</p>
+  <label for="delta">Разность оценок после масштабирования <output id="diff" for="delta">ln 3</output></label>
+  <input type="range" min="-200" max="200" value="100" step="1" id="delta">
+  <div class="scale"><span>−2 ln 3</span><span>0</span><span>2 ln 3</span></div>
+  <div class="presets"><button data-delta="-100">Больше у «пса»</button><button data-delta="0">Поровну</button><button data-delta="100">Исходный пример</button></div>
+  <div class="readings">
+    <div><b>Кот</b> <span id="w1">75%</span> · значение 10</div>
+    <div><b>пса</b> <span id="w2">25%</span> · значение 2</div>
+  </div>
+  <div id="mix" aria-hidden="true"><div></div></div>
+  <p id="result" aria-live="polite">7,50 + 0,50 = 8,00</p>
+  <p id="why">Первый ключ получает больший вес. Результат ближе к 10.</p>
+  <noscript>При равных оценках оба веса равны 1/2, их смесь равна 6. При перестановке весов получим 4.</noscript>
+</section>

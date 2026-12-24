@@ -1,0 +1,17 @@
+<section id="interactive" class="wide explore lab">
+  <small>Эксперимент с LoRA</small>
+  <h2>Когда изменится ответ?</h2>
+  <p>Оставь обученные матрицы прежними. Измени только силу поправки \(s\) и найди момент, когда слово "отправлен" обгонит "уже". Выбираем самое вероятное слово.</p>
+  <label for="strength">Сила адаптера <output id="gain" for="strength">1,00</output></label>
+  <input type="range" min="0" max="100" step="1" value="100" id="strength">
+  <div class="scale"><span>0</span><span>0,5</span><span>1</span></div>
+  <div class="presets"><button data-gain="0">Без адаптера</button><button data-gain="50">Половина</button><button data-gain="100">Полная сила</button></div>
+  <div class="readings">
+    <div>отправлен <b id="w1">61,4%</b></div>
+    <div>уже <b id="w2">38,6%</b></div>
+  </div>
+  <div id="mix" aria-hidden="true"><div></div></div>
+  <p id="result" aria-live="polite">Заказ отправлен</p>
+  <p id="why"></p>
+  <p>Порог можно получить из равенства логитов \(sb=1-sb\). Они совпадут при \(s=1/(2b)\approx 0{,}684\). Проверь соседние значения 0,68 и 0,69 стрелками на клавиатуре.</p>
+</section>

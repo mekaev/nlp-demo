@@ -1,0 +1,328 @@
+{
+  "section": 2,
+  "source": "Слой прибавляет \\(B(Ax)\\) к исходному ответу \\(W_0x\\).",
+  "goal": "Как две ветви дают оценку 2 по первой теме?",
+  "title": "Как LoRA прибавляет единицу",
+  "beats": [
+    {
+      "caption": "У входа 4096 координат. Первая равна 1, остальные равны 0.",
+      "hold_ms": 3300,
+      "move_ms": 350,
+      "remove": [],
+      "put": [
+        {
+          "id": "input-label",
+          "shape": "text",
+          "x": 26,
+          "y": 151,
+          "w": 184,
+          "h": 56,
+          "ink": "navy",
+          "label": "x = e₁"
+        },
+        {
+          "id": "input-value",
+          "shape": "solid",
+          "x": 76,
+          "y": 224,
+          "w": 84,
+          "h": 42,
+          "ink": "navy",
+          "label": "1"
+        },
+        {
+          "id": "input-size",
+          "shape": "text",
+          "x": 25,
+          "y": 279,
+          "w": 186,
+          "h": 56,
+          "ink": "gray",
+          "label": "4096"
+        }
+      ]
+    },
+    {
+      "caption": "Замороженная W₀ выдаёт исходную оценку 1 по первой теме.",
+      "hold_ms": 3300,
+      "move_ms": 640,
+      "remove": [],
+      "put": [
+        {
+          "id": "base-path",
+          "shape": "arrow",
+          "x": 172,
+          "y": 227,
+          "w": 429,
+          "h": -103,
+          "ink": "blue",
+          "label": "-"
+        },
+        {
+          "id": "base-label",
+          "shape": "text",
+          "x": 547,
+          "y": 32,
+          "w": 248,
+          "h": 56,
+          "ink": "blue",
+          "label": "W₀x = e₁"
+        },
+        {
+          "id": "base-value",
+          "shape": "solid",
+          "x": 629,
+          "y": 103,
+          "w": 84,
+          "h": 42,
+          "ink": "blue",
+          "label": "1"
+        },
+        {
+          "id": "base-size",
+          "shape": "text",
+          "x": 578,
+          "y": 153,
+          "w": 186,
+          "h": 56,
+          "ink": "gray",
+          "label": "4096"
+        }
+      ]
+    },
+    {
+      "caption": "В ветви LoRA матрица A даёт 8 координат. Первая равна 1, остальные семь равны 0.",
+      "hold_ms": 4200,
+      "move_ms": 850,
+      "remove": [],
+      "put": [
+        {
+          "id": "a-path",
+          "shape": "arrow",
+          "x": 171,
+          "y": 259,
+          "w": 177,
+          "h": 86,
+          "ink": "teal",
+          "label": "-"
+        },
+        {
+          "id": "a-label",
+          "shape": "text",
+          "x": 288,
+          "y": 251,
+          "w": 228,
+          "h": 56,
+          "ink": "teal",
+          "label": "Ax = e₁"
+        },
+        {
+          "id": "a-value",
+          "shape": "solid",
+          "x": 360,
+          "y": 324,
+          "w": 84,
+          "h": 42,
+          "ink": "teal",
+          "label": "1"
+        },
+        {
+          "id": "zero-2",
+          "shape": "solid",
+          "x": 360,
+          "y": 374,
+          "w": 13,
+          "h": 4,
+          "ink": "gray",
+          "label": "-"
+        },
+        {
+          "id": "zero-3",
+          "shape": "solid",
+          "x": 360,
+          "y": 385,
+          "w": 13,
+          "h": 4,
+          "ink": "gray",
+          "label": "-"
+        },
+        {
+          "id": "zero-4",
+          "shape": "solid",
+          "x": 360,
+          "y": 396,
+          "w": 13,
+          "h": 4,
+          "ink": "gray",
+          "label": "-"
+        },
+        {
+          "id": "zero-5",
+          "shape": "solid",
+          "x": 360,
+          "y": 407,
+          "w": 13,
+          "h": 4,
+          "ink": "gray",
+          "label": "-"
+        },
+        {
+          "id": "zero-6",
+          "shape": "solid",
+          "x": 360,
+          "y": 418,
+          "w": 13,
+          "h": 4,
+          "ink": "gray",
+          "label": "-"
+        },
+        {
+          "id": "zero-7",
+          "shape": "solid",
+          "x": 360,
+          "y": 429,
+          "w": 13,
+          "h": 4,
+          "ink": "gray",
+          "label": "-"
+        },
+        {
+          "id": "zero-8",
+          "shape": "solid",
+          "x": 360,
+          "y": 440,
+          "w": 13,
+          "h": 4,
+          "ink": "gray",
+          "label": "-"
+        },
+        {
+          "id": "a-size",
+          "shape": "text",
+          "x": 389,
+          "y": 381,
+          "w": 64,
+          "h": 56,
+          "ink": "gray",
+          "label": "8"
+        }
+      ]
+    },
+    {
+      "caption": "Единица в Ax выбирает первый столбец B. Из 4096 координат поправки только первая равна 1.",
+      "hold_ms": 4700,
+      "move_ms": 950,
+      "remove": [],
+      "put": [
+        {
+          "id": "b-path",
+          "shape": "arrow",
+          "x": 458,
+          "y": 345,
+          "w": 143,
+          "h": 0,
+          "ink": "teal",
+          "label": "-"
+        },
+        {
+          "id": "b-label",
+          "shape": "text",
+          "x": 533,
+          "y": 251,
+          "w": 276,
+          "h": 56,
+          "ink": "teal",
+          "label": "B(Ax) = e₁"
+        },
+        {
+          "id": "correction-value",
+          "shape": "solid",
+          "x": 629,
+          "y": 324,
+          "w": 84,
+          "h": 42,
+          "ink": "teal",
+          "label": "1"
+        },
+        {
+          "id": "correction-size",
+          "shape": "text",
+          "x": 578,
+          "y": 382,
+          "w": 186,
+          "h": 56,
+          "ink": "gray",
+          "label": "4096"
+        }
+      ]
+    },
+    {
+      "caption": "Обе единицы складываются в первой координате. Оценка становится 2, остальные остаются нулевыми.",
+      "hold_ms": 5000,
+      "move_ms": 1150,
+      "remove": [],
+      "put": [
+        {
+          "id": "base-to-output",
+          "shape": "arrow",
+          "x": 715,
+          "y": 125,
+          "w": 225,
+          "h": 109,
+          "ink": "blue",
+          "label": "-"
+        },
+        {
+          "id": "correction-to-output",
+          "shape": "arrow",
+          "x": 715,
+          "y": 345,
+          "w": 225,
+          "h": -93,
+          "ink": "teal",
+          "label": "-"
+        },
+        {
+          "id": "base-value",
+          "shape": "solid",
+          "x": 962,
+          "y": 224,
+          "w": 84,
+          "h": 42,
+          "ink": "blue",
+          "label": "1"
+        },
+        {
+          "id": "correction-value",
+          "shape": "solid",
+          "x": 1046,
+          "y": 224,
+          "w": 84,
+          "h": 42,
+          "ink": "teal",
+          "label": "1"
+        },
+        {
+          "id": "output-label",
+          "shape": "text",
+          "x": 927,
+          "y": 151,
+          "w": 238,
+          "h": 56,
+          "ink": "navy",
+          "label": "y = 2e₁"
+        },
+        {
+          "id": "output-size",
+          "shape": "text",
+          "x": 953,
+          "y": 279,
+          "w": 186,
+          "h": 56,
+          "ink": "gray",
+          "label": "4096"
+        }
+      ]
+    }
+  ]
+}

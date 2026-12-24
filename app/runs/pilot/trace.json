@@ -1,0 +1,120 @@
+[
+  {
+    "before": {
+      "wrong_fields": {
+        "1": [
+          "count",
+          "chance"
+        ],
+        "2": [
+          "token"
+        ],
+        "3": [
+          "chance",
+          "token"
+        ]
+      },
+      "duplicate_options": [],
+      "correct_fields": 4,
+      "solved_cases": 0
+    },
+    "decision": {
+      "action": "calculate",
+      "cases": [
+        1,
+        2,
+        3
+      ],
+      "focus": "1) Practice 1: count/chance неверны — нужно пересчитать T=0.5 вероятности, nucleus при p=0.8, нормировку и интервал для u=0.63. 2) Practice 2: token неверен — проверить nucleus при p=0.65 (ровно 0.65 = два токена), нормировку и какой токен выигрывает при u=0.63. 3) Practice 3: chance/token неверны — пересчитать T=2.0 вероятности, nucleus при p=0.8, нормировку и интервал для u=0.63. 4) Quiz 1: answer=2 («порядок меняется») — по facts порядок сохраняется, должно быть 1 («сближаются»). 5) Quiz 2: answer=2 («меньше средней») — должно быть 1 («накопленная сумма достигла p»). 6) Quiz 3: answer=1 — должно быть 0 (жадный берёт лидера, u может дать любой из nucleus). 7) Nucleus-текст: «bringing сумму» — артефакт, исправить. 8) Practice 3 explain: проверить согласованность token и chance после расчёта."
+    },
+    "review_call": {
+      "model": "fabricaai/swift-qwen4-gsq:iq3_xxs-bf16",
+      "created_at": "2026-12-16T21:21:06.529437Z",
+      "options": {
+        "seed": 17,
+        "temperature": 0,
+        "num_ctx": 8192,
+        "num_predict": 3000
+      },
+      "input_tokens": 2268,
+      "output_tokens": 301,
+      "seconds": 15.29,
+      "load_seconds": 0.01
+    },
+    "calculator": {
+      "1": {
+        "count": 2,
+        "chance": 71.9,
+        "token": "диване",
+        "before_pct": [
+          58.1818,
+          22.7273,
+          14.5455,
+          3.6364,
+          0.9091
+        ],
+        "mass_pct": 80.9091,
+        "after_pct": [
+          71.9101,
+          28.0899
+        ]
+      },
+      "2": {
+        "count": 2,
+        "chance": 61.5,
+        "token": "ковре",
+        "before_pct": [
+          40.0,
+          25.0,
+          20.0,
+          10.0,
+          5.0
+        ],
+        "mass_pct": 65.0,
+        "after_pct": [
+          61.5385,
+          38.4615
+        ]
+      },
+      "3": {
+        "count": 4,
+        "chance": 33.4,
+        "token": "кресле",
+        "before_pct": [
+          29.8398,
+          23.5904,
+          21.0999,
+          14.9199,
+          10.55
+        ],
+        "mass_pct": 89.45,
+        "after_pct": [
+          33.3592,
+          26.3727,
+          23.5885,
+          16.6796
+        ]
+      }
+    },
+    "edit_call": {
+      "model": "fabricaai/swift-qwen4-gsq:iq3_xxs-bf16",
+      "created_at": "2026-12-16T21:21:59.634797Z",
+      "options": {
+        "seed": 17,
+        "temperature": 0.1,
+        "num_ctx": 8192,
+        "num_predict": 3000
+      },
+      "input_tokens": 3316,
+      "output_tokens": 1550,
+      "seconds": 53.09,
+      "load_seconds": 0.0
+    },
+    "after": {
+      "wrong_fields": {},
+      "duplicate_options": [],
+      "correct_fields": 9,
+      "solved_cases": 3
+    }
+  }
+]

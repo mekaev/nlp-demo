@@ -1,0 +1,11 @@
+:root[data-theme=dark]{--wash:var(--raised);--rule:var(--line);background:var(--paper)}
+[data-theme=dark] :is(header,.lab,.options label,.secondary,.presets button){background:var(--paper);border-color:var(--line)}
+[data-theme=dark] :is(.prose figure,.prose aside,.controls output,.options label:hover,.options label:has(:checked)){background:var(--tint)}
+[data-theme=dark] #chosen{color:var(--ink)}
+[data-theme=dark] .ruler span:nth-child(3){color:#141923}
+[data-theme=dark] .steps-line span{color:var(--blue)}
+[data-theme=dark] button:not(.link,.secondary,[data-font],.size-row button,#theme){color:var(--paper);background:var(--blue)}
+[data-theme=dark] .presets button[aria-pressed=false]{background:var(--raised);color:var(--ink)}
+[data-theme=dark] :is(.feedback:not(:empty),.options label.correct){color:#9ce3ce;background:#133a30}
+[data-theme=dark] :is(.feedback.miss:not(:empty),.options label.wrong){color:#ffcca7;background:#3d2c24}
+@media(max-width:480px){.head .brand{max-width:57%}}

@@ -1,0 +1,47 @@
+:root {
+  --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --paper:#fff;
+  --mono:Menlo,Consolas,"Liberation Mono",monospace;
+  --book:Georgia,"Times New Roman",serif;
+  --reading:var(--book);
+  --title-weight:400;
+  --type-scale:1;
+  --ink:#1e2631;
+  --secondary:#475364;
+  --muted:#646d7a;
+  --line:#dfe2e6;
+  --blue:#284cc4;
+  --tint:#eef2fc;
+  --raised:#f3f4f6;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+:root[data-font=sans]{--reading:var(--ui);--title-weight:500}
+[data-type-settings]{position:relative;margin:0;font:15px/1.35 var(--ui);color:var(--ink);z-index:15}
+[data-type-settings] summary{font:500 20px/36px var(--book);color:inherit;list-style:none;text-align:center;cursor:pointer;background:transparent;border:0;border-radius:8px;width:44px}
+[data-type-settings] summary::-webkit-details-marker{display:none}
+[data-type-settings][open] summary,[data-type-settings] summary:hover{color:var(--blue);background:var(--tint)}
+.type-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(304px,90vw);border:1px solid var(--line);background:var(--paper);box-shadow:0 8px 24px #0000000f;border-radius:16px;padding:16px;text-align:left}
+.type-panel>div{display:flex;gap:8px;align-items:center;margin-top:12px}
+.type-panel button{cursor:pointer;flex:1;background:var(--raised);color:var(--ink);font:500 15px/1.3 var(--ui);padding:10px 4px;border:1px solid transparent;border-radius:8px}
+.type-panel button:hover{border-color:var(--muted)}
+.type-panel button[data-font=serif]{font:17px/1.15 var(--book)}
+.type-panel [aria-pressed=true]{background:var(--tint);color:var(--blue);border-color:var(--blue)}
+.type-panel output{min-width:40%;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+.type-panel button:disabled{opacity:.45}
+
+:root[data-font=mono]{--reading:var(--mono);--title-weight:500}
+.type-panel button[data-font=mono]{font:15px/1.3 var(--mono)}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --paper:#191b20;
+  --ink:#f1f0eb;
+  --secondary:#ccd0d8;
+  --muted:#aeb6c4;
+  --line:#393f4a;
+  --blue:#a7bcff;
+  --tint:#252f49;
+  --raised:#23262e;
+}
+.reading-tools{display:flex;align-items:center;gap:4px}
+#theme{width:40px;height:40px;display:grid;place-items:center;padding:0;border:none;background:transparent;color:var(--ink);border-radius:8px;cursor:pointer}
+#theme:hover{background:var(--tint);color:var(--blue)}

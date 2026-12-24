@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Где уснёт кот? – Температура и top-p</title>
+  <style>@@style@@</style>
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <a class="brand" href="#start" aria-label="NLP в движении, к началу">
+      <svg width="35" height="32" viewBox="0 0 35 32" fill="none" aria-hidden="true">
+        <path d="M4 16C19 16 13 5 28 5" stroke="#516af0" stroke-width="4"/><path d="M4 16C19 16 13 27 28 27" stroke="#ff9662" stroke-width="4"/><path d="M4 16H31" stroke="#039582" stroke-width="4"/>
+        <circle cx="4" cy="16" r="4" fill="#223454"/><circle cx="28" cy="5" r="4" fill="#516af0"/><circle cx="28" cy="27" r="4" fill="#ff9662"/><circle cx="31" cy="16" r="4" fill="#039582"/>
+      </svg><span>NLP <span class="brand-tail">в движении</span></span>
+    </a>
+    <nav aria-label="Разделы урока"><a href="#lab">Опыт</a><a href="#story">Разбор</a><a href="#practice">Практика</a><a href="#quiz">Тест</a></nav>
+  </div>
+  <div id="reading"></div>
+</header>
+<main id="start">
+  <section class="wrap opening">
+    <div><p class="eyebrow">@@version@@Генерация текста <span>·</span> Температура и top-p</p>
+      <h1>Где уснёт кот?</h1>
+      <p class="lead">@@intro@@</p>
+    </div>
+    @@cat@@
+  </section>
+  <section class="wrap lab" id="lab" aria-label="Опыт с выбором слова">
+    <div class="lab-heading">
+      <h2>Кот уснул на <span id="chosen">ковре</span>.</h2>
+      <div class="actions">
+        <button id="reset" class="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg>Сбросить</button>
+        <button id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1" stroke-width="3"/></svg>Ещё бросок</button>
+      </div>
+    </div>
+    <div class="workspace">
+      <div class="graph">
+        <div class="scale-title">После T <span id="threshold">порог 80%</span></div>
+        <div class="plot">
+          <svg id="flow" width="100%" height="164" role="img" aria-labelledby="graph-title graph-desc">
+            <title id="graph-title">Как top-p перераспределяет шансы</title>
+            <desc id="graph-desc"></desc>
+            <g id="ribbons"></g><g id="markers"></g>
+          </svg>
+          <div class="ticks" aria-hidden="true"><span>0</span><strong id="spot">u = 0,63</strong><span>1</span></div>
+        </div>
+        <div id="key" aria-label="Вероятности слов до и после top-p"></div>
+      </div>
+      <div class="controls">
+        <label for="temp">Температура <output id="temp-n" for="temp"></output></label>
+        <input id="temp" type="range" min="0.5" max="2" step="0.05" value="1">
+        <div class="ends"><span>0,5 · лидер сильнее</span><span>2 · шансы ближе</span></div>
+        <label for="cut">Порог top-p <output id="cut-n" for="cut"></output></label>
+        <input id="cut" type="range" min="0.1" max="1" step="0.01" value="0.8">
+        <div class="ends"><span>0,1 · меньше слов</span><span>1 · все слова</span></div>
+        <label for="draw">Случайное число u <output id="draw-n" for="draw"></output></label>
+        <input id="draw" type="range" min="0" max="0.999" step="0.001" value="0.63">
+        <div class="ends"><span>0</span><span>меньше 1</span></div>
+      </div>
+    </div>
+    <div class="caption">
+      <button id="play" class="secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" fill="currentColor" d="M7 5L18 12 7 19Z"/></svg><span>Три температуры</span></button>
+      <p id="outcome" role="status"></p>
+    </div>
+    <noscript>Для управления схемой и проверки ответов нужен JavaScript. Пример и решения можно прочитать ниже.</noscript>
+  </section>
+  <p class="wrap note"><a id="return" href="#practice" hidden>Вернуться к задаче</a>Сверху – шансы пяти слов до отбора. Внизу – новые шансы оставшихся слов. Чёрная метка показывает, куда попало число u. Данные учебные.</p>
+  <article class="prose" id="story">
+    <p class="eyebrow">Разбор</p>
+    <h2>Почему победил второй?</h2>
+    <p>@@temperature@@</p>
+    <p>@@temp_detail@@</p>
+    <figure class="thermo">
+      <figcaption>Шансы до отбора top-p</figcaption>
+      <div id="bars"></div>
+      <div class="presets" role="group" aria-label="Температура для сравнения"><button data-value="0.5">T = 0,5</button><button data-value="1" aria-pressed="true">T = 1</button><button data-value="2">T = 2</button></div>
+      <p id="contrast" role="status"></p>
+    </figure>
+    <details class="math">
+      <summary>Как посчитать шансы при другой температуре</summary>
+      <p>Модель даёт каждому токену числовую оценку – логит. Функция softmax превращает логиты в вероятности. Она возводит число e в степень, равную каждой оценке, и делит каждый результат на сумму всех результатов.</p>
+      <p>Перед softmax делим логиты на T. Если уже известны вероятности при T = 1, можно обойтись без исходных логитов. Для каждого слова берём его исходную долю b<sub>i</sub>, возводим в степень 1/T и делим на сумму таких же степеней по всем словам.</p>
+      <p class="formula">q<sub>i</sub>(T) = b<sub>i</sub><sup>1/T</sup> / ∑<sub>j</sub> b<sub>j</sub><sup>1/T</sup></p>
+      <p>При T = 0,5 степень равна двум. Сумма квадратов пяти долей равна 0,275. Для слова "диване" получаем 0,40² / 0,275 ≈ 0,582. Его шанс вырос с 40% до 58,2% ещё до отбора слов.</p>
+    </details>
+    <h3>Сколько слов оставить?</h3>
+    <p>@@nucleus@@</p>
+    <figure class="steps">
+      <figcaption>Как набрать 80% при T = 1</figcaption>
+      <div class="steps-line" aria-label="40 процентов плюс 25 процентов плюс 20 процентов дают 85 процентов">
+        <span>40%<small>диване</small></span><i>+</i><span>25%<small>ковре</small></span><i>+</i><span>20%<small>кресле</small></span><i>=</i><b>85%<small>хватит</small></b>
+      </div>
+    </figure>
+    <p>У оставшихся вариантов должно быть 100% шансов на троих. Для этого делим каждую долю на их сумму. Это называется <strong>нормировкой</strong>. Теперь у слова "диване" шанс 40 / 85 ≈ 47,1%, у "ковре" – 25 / 85 ≈ 29,4%, а у "кресле" – 20 / 85 ≈ 23,5%.</p>
+    <h3>Где остановится метка?</h3>
+    <p>@@draw@@</p>
+    <div class="ruler" role="img" aria-label="Метка 0,63 внутри участка слова ковре от 0,471 до 0,765">
+      <div><span>диване</span><span>ковре</span><span>кресле</span><b>0,63</b></div>
+      <small>0</small><small>0,471</small><small>0,765</small><small>1</small>
+    </div>
+    <p>Метка 0,63 лежит правее первой границы и левее второй. Поэтому выпало <strong>"ковре"</strong>. Если число попадёт ровно на границу, возьмём участок справа. На схеме границы округлены, при выборе сохраняем точные доли. Кнопка "Ещё бросок" меняет только u. В опыте его шаг равен 0,001.</p>
+    <p>@@limit@@</p>
+    <aside><b>Вернись к опыту.</b> @@challenge@@ <a href="#lab" id="replay">Сравнить на схеме</a></aside>
+  </article>
+  <section class="prose exercises" id="practice">
+    <p class="eyebrow">Практика</p>
+    <h2>Сначала сделай прогноз</h2>
+    <p>В каждой задаче исходные шансы те же – 40%, 25%, 20%, 10% и 5%. Метка остаётся на 0,63. Выбери ответ, а затем проверь расчёт на схеме.</p>
+    @@tasks@@
+  </section>
+  <section class="prose exercises" id="quiz">
+    <p class="eyebrow">Самопроверка</p>
+    <h2>Что изменится?</h2>
+    @@quiz@@
+    <div class="scores"><strong aria-live="polite" id="score">Отвечено 0 из 6</strong><button class="link" id="again">Пройти заново</button></div>
+  </section>
+</main>
+<footer class="prose">
+  <h3>Откуда взят пример</h3>
+  <p>Принцип декодирования – <a href="https://github.com/xufana/dsba_nlp/blob/9952c92a8fe4fdb810e589450f65b634399ae4ff/week02_language_modelling/demo/week02_add.html#L1018-L1028">курс Дарьи Андреевой, неделя 2, блок 06</a>. Правило top-p и нормировка – <a href="https://arxiv.org/pdf/1904.09751#page=4">Holtzman и соавторы, раздел 3.1</a>.</p>
+  <p>@@origin@@ Сюжет, числа и упражнения подготовлены для самопроверки. Это учебная симуляция одного шага. При перемещении ползунков браузер пересчитывает шансы локально.</p>
+  <a href="#start">К началу урока</a>
+</footer>
+<script>const TOPIC = @@topic@@;
+@@script@@</script>
+</body></html>
