@@ -103,13 +103,15 @@ p+p {margin-top:.7em}
 .steps li:last-child {padding-bottom:0}
 .evidence {padding:1.55rem;background:#edf3fa;border-left:4px solid var(--blue)}
 .evidence h3 {margin-bottom:1rem}
-.check .equation {font:1.7rem/1.26 Georgia,serif;color:var(--teal);white-space:nowrap}
+.check .choices {display:flex;gap:1em;font-size:1.08rem;font-weight:600;color:var(--blue)}
+.choices span {padding:.25em .72em;background:var(--bg);border-radius:.5em}
+.choices i {display:inline-block;width:.35em;background:#f9d5c9;border-bottom:2px solid var(--red);line-height:1.1}
 #results h2 {margin-bottom:.75rem}
 .usage table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;font-size:.92em;white-space:nowrap}
-.usage table td,.usage table th {border-bottom:1px solid var(--line);padding:.64em .25em;font-weight:490}
+.usage table td,.usage table th {border-bottom:1px solid var(--line);padding:.92em .25em;font-weight:490}
 .usage table th:first-child {text-align:left;padding-left:0}
 .usage thead th {font-size:.88em;color:var(--muted)}
-.usage td:nth-child(5) {font-weight:650;color:var(--blue)}
+.usage td:nth-child(2) {font-weight:650;color:var(--blue)}
 .usage .context {font-size:.91rem;margin-bottom:1.1rem;color:var(--muted)}
 .usage .result {margin-top:1.25rem}
 .usage .result b {color:var(--teal)}
@@ -134,6 +136,7 @@ p+p {margin-top:.7em}
   .system {grid-template-columns:1fr .58fr 1.18fr .54fr 1fr}
   .system h3 {font-size:1rem}
   .examples {gap:.72rem}
+  .usage table th {white-space:normal}
   .split {gap:4%}
   h1 {font-size:3.2rem}
 }
@@ -157,9 +160,14 @@ p+p {margin-top:.7em}
   .storage {border-top:1px solid var(--line);padding:.5rem 0}
   .usage table {white-space:normal;font-size:.88rem}
   .usage td {white-space:nowrap}
-  .usage td:nth-child(6),.usage th:nth-child(6),.usage td:nth-child(3),.usage th:nth-child(3),.usage td:nth-child(4),.usage th:nth-child(4) {display:none}
+  .usage td,.usage th {text-align:center}
+  .usage tr {display:grid;grid-template-columns:repeat(4,1fr);align-items:center}
+  .usage table td,.usage table th {border:0;padding:.4em .1em}
+  .usage tr th:first-child {grid-column:1/-1}
+  .usage tbody tr {border-bottom:1px solid var(--line);padding:.52rem 0}
+  .usage tbody th {font-weight:620}
   .library a {grid-template-columns:2rem 1fr;gap:.4em}
   .library span {grid-column:2}
   .evidence {padding:1rem}
-  .check .equation {font-size:1.42rem}
+  .check .choices {font-size:1rem}
 }
