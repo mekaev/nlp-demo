@@ -60,7 +60,7 @@ dialog a span {color:var(--muted)}
 dialog [aria-current] {color:var(--blue);font-weight:650}
 main {grid-template-columns: minmax(0,1fr)}
 h1,h2,h3 {font-weight:640;letter-spacing:-.034em;line-height:1.13;text-wrap:balance}
-h1 {font-size:3.85rem;letter-spacing:-.047em}
+h1 {font-size:min(4.5vw,2.95rem);letter-spacing:-.047em}
 h2 {font-size:2.08rem;margin-bottom:1.38rem}
 h3 {font-size:1.12rem;margin-bottom:.37em}
 p {text-wrap:pretty}
@@ -68,8 +68,10 @@ p b {font-weight:630}
 p+p {margin-top:.7em}
 .opening,.split,.decisions {display:grid;align-items:center;gap:6%;grid-template-columns:1fr 1fr}
 .opening {grid-template-columns:1.45fr 1fr;gap:4%}
-.opening .tagline {font-size:1.52rem;max-width:18em;color:var(--blue);font-weight:590;line-height:1.19;letter-spacing:-.03em;margin:1.2rem 0 1.65rem}
-.opening p:last-child {color:var(--muted);max-width:24em;font-size:1.08rem}
+.opening .tagline {font-size:1.52rem;max-width:18em;color:var(--blue);font-weight:590;line-height:1.19;letter-spacing:-.03em;margin:1.05rem 0 1.2rem}
+.opening .intro {color:var(--muted);max-width:26em;font-size:1.02rem}
+.byline {margin-top:1.55rem;font-weight:610}
+.byline span {display:block;color:var(--muted);font-weight:450;font-size:.84rem;margin-bottom:.18rem}
 .book-mark {width:100%;height:auto}
 .builder {width:100%;height:auto;max-height:58vh;object-fit:contain}
 .author {grid-template-columns:1.14fr 1fr}
@@ -138,7 +140,6 @@ p+p {margin-top:.7em}
   .examples {gap:.72rem}
   .usage table th {white-space:normal}
   .split {gap:4%}
-  h1 {font-size:3.2rem}
 }
 @media(max-width:760px) {
   header,footer {font-size:14px;min-height:57px}
@@ -148,7 +149,7 @@ p+p {margin-top:.7em}
   .opening,.split,.decisions,.steps li>div,.system {grid-template-columns:1fr;gap:1rem}
   .opening .tagline {font-size:1.42rem}
   .opening .book-mark {width:min(70%,270px);margin:1rem auto 0}
-  h1 {font-size:min(10vw,3.55rem)}
+  h1 {font-size:min(8.35vw,3.55rem)}
   h2 {font-size:1.8rem}
   .steps li {grid-template-columns:2.2rem 1fr}
   .steps li>div {gap:.22rem}

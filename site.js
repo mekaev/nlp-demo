@@ -31,7 +31,7 @@ function render() {
     if (n === current) links[n].setAttribute("aria-current", "step");
     else links[n].removeAttribute("aria-current");
   });
-  document.title = page.querySelector("h1,h2").textContent + " – NLP в движении";
+  document.title = page.querySelector("h1,h2").textContent + " – Проект по NLP";
   byId("counter").textContent = current === last ? "Приложение" : number(current + 1) + " / " + number(last);
   byId("caption").textContent = page.dataset.name;
   byId("prev").disabled = current === 0;
